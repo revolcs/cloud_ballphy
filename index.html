@@ -107,6 +107,9 @@ a{color:var(--ink)}
 /* 揀咗寫實：圖未載好之前用可愛箱頂住，但框嘅比例一開始就用相片比例，換圖時唔會跳 */
 .tank.frame-real .tank-in{aspect-ratio:1400/788}
 .tank.frame-real #scene{height:100%}
+/* 可愛畫風：冇爬木圖，喺箱左上角貼個小標籤 */
+.climb-tag{position:absolute;left:10px;top:12px;z-index:8;margin:0;padding:1px 10px;font-size:.74rem;font-weight:800;line-height:1.35;
+  color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
 .art-wait{position:absolute;left:10px;bottom:10px;z-index:8;margin:0;padding:1px 10px;font-size:.72rem;font-weight:800;
   color:var(--ink);background:var(--card);border:var(--edge);border-radius:999px}
 .status-line{margin-top:14px;font-size:1.08rem;font-weight:700;line-height:1.5;min-height:1.6em}
@@ -124,7 +127,8 @@ a{color:var(--ink)}
 .panel h2{margin-bottom:6px}
 
 /* ── 照顧動作（全頁最突出） ── */
-.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
+/* 九個動作：每行三個，啱啱好三行（手機同電腦都一樣） */
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
 .act{position:relative;min-height:68px;padding:8px 4px 7px;margin-bottom:4px;border:var(--edge);border-radius:var(--r-md);background:var(--card);
   box-shadow:var(--lift);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation}
 .act:hover{background:var(--soft)}
@@ -300,6 +304,9 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 /* 殘皮：透明圖，同底圖同大小同位置 */
 .rs .rsnake .rshed{position:absolute;left:0;top:0;pointer-events:none}
 @keyframes rbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.022)}}
+/* 攀爬木：蛇同木喺同一張圖，呼吸要再輕啲，唔係成條木都脹 */
+.rs .rsnake.climb{animation-name:rclimb;animation-duration:4.6s;transform-origin:50% 100%}
+@keyframes rclimb{0%,100%{transform:scale(1,1)}50%{transform:scale(1.003,1.008)}}
 .rs .rshadow{z-index:1;height:9%;border-radius:50%;
   background:radial-gradient(closest-side,rgba(48,26,10,.78),rgba(48,26,10,.42) 55%,rgba(48,26,10,0));filter:blur(2px)}
 .rs .rhole{left:23.571%;top:64.086%;width:11.429%;height:12.056%;z-index:2;
@@ -340,7 +347,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 .rthumb .rhum{top:5%;right:3%;z-index:5;font-size:.62rem;font-weight:800;line-height:1.2;padding:0 5px;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:999px}
 .rthumb .rsweat{width:5%}
 
-@media (max-width:360px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:360px){.actions{gap:10px 6px}.act .l{font-size:.98rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -507,6 +514,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
           <p class="rcoldtxt" id="rColdTxt" hidden>加熱熄咗，箱入面凍冰冰</p>
         </div>
         <p class="art-wait" id="artWait" hidden>寫實圖載入緊…</p>
+        <p class="climb-tag" id="cuteClimbTag" hidden>喺攀爬木玩緊</p>
         </div>
       </div>
       <p class="note art-note" id="artNote" hidden></p>
@@ -526,6 +534,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
           <button class="act" id="btnHold" type="button"><span class="l">上手</span><span class="h">放上手玩</span></button>
           <button class="act" id="btnSoak" type="button"><span class="l">泡澡</span><span class="h">暖水浸</span></button>
           <button class="act" id="btnWeigh" type="button"><span class="l">量體重</span><span class="h" id="hWeigh">--</span></button>
+          <button class="act" id="btnClimb" type="button"><span class="l">上攀爬木</span><span class="h" id="hClimb">放木俾佢爬</span></button>
         </div>
         <div class="env">
           <div class="env-row">
@@ -639,10 +648,11 @@ let started = false;
    全部箱共用，存喺獨立嘅 UI_KEY：唔入遊戲存檔（SAVE_KEY），亦唔會隨 GitHub 同步上傳。 */
 const UI_KEY = "cloud-ball-python-ui-v1";
 const REAL_IMGS = ["tank", "coil", "peek", "foggy", "rest", "ball", "coil-black", "peek-black", "foggy-black",
-  "coil-tongue", "coil-black-tongue", "coil-fed", "shed-overlay"];
+  "coil-tongue", "coil-black-tongue", "coil-fed", "shed-overlay", "climb", "climb-black"];
 const REAL_SIZE = {tank: [1400, 788], coil: [900, 573], peek: [900, 708], foggy: [900, 654], rest: [900, 730],
   ball: [900, 716], "coil-black": [900, 561], "peek-black": [900, 684], "foggy-black": [900, 590],
-  "coil-tongue": [900, 573], "coil-black-tongue": [900, 561], "coil-fed": [900, 573], "shed-overlay": [900, 573]};
+  "coil-tongue": [900, 573], "coil-black-tongue": [900, 561], "coil-fed": [900, 573], "shed-overlay": [900, 573],
+  climb: [900, 376], "climb-black": [900, 428]};
 let ui = readUi();
 let realImgs = "wait"; // wait = 載入緊（先用可愛畫風頂住）；ok = 全部圖都載入咗；fail = 有圖載入唔到 → 退回可愛畫風
 const realKeep = [];
@@ -716,6 +726,7 @@ function fresh(){
     shedCount: 0, perfectShed: 0,
     hiding: false, explore: false, moodNext: 0, tenseUntil: 0,
     handles: [], touches: [],
+    climbUntil: 0, climbLast: -99, // 攀爬木：喺木上面玩到第幾日（0 = 唔喺木上面）、上次放木嘅遊戲日
     weightLog: [{d: -9.6, g: 466}, {d: -2.6, g: 474}, {d: 1.35, g: 482}],
     feedLog: [{d: -9.6, ok: true, n: "細鼠一隻，食得好快"}, {d: -2.6, ok: true, n: "細鼠一隻"}],
     shedLog: [],
@@ -754,6 +765,9 @@ function save(){
 function normalize(o){
   const base = fresh();
   for (const k in base) if (!(k in o)) o[k] = base[k];
+  // 攀爬木（v6 之後先有）：舊存檔或者壞咗嘅值都補返預設
+  if (typeof o.climbUntil !== "number" || !isFinite(o.climbUntil)) o.climbUntil = 0;
+  if (typeof o.climbLast !== "number" || !isFinite(o.climbLast)) o.climbLast = -99;
   o.v = 1;
   return o;
 }
@@ -864,7 +878,7 @@ function step(dt){
   if (s.hiding) sec += 5;
   s.security = clamp(s.security + sec * dt, 0, 100);
   // 親密度：3 日冇互動每日 -1
-  const lastInt = Math.max(s.handles.length ? s.handles[s.handles.length - 1] : -99, s.touches.length ? s.touches[s.touches.length - 1] : -99);
+  const lastInt = Math.max(s.handles.length ? s.handles[s.handles.length - 1] : -99, s.touches.length ? s.touches[s.touches.length - 1] : -99, s.climbLast);
   if (s.day - lastInt > 3) s.bond = clamp(s.bond - 1 * dt, 0, 100);
   // 消化需要溫度
   // 蛻皮週期
@@ -887,6 +901,35 @@ function step(dt){
     s.hiding = Math.random() < pHide;
     s.explore = !s.hiding && s.security > 60 && s.bond > 30 && s.phase === "normal" && !digesting() && Math.random() < 0.55;
   }
+  // 攀爬木：玩夠鐘自己落返嚟；中途變得好唔安心或者入咗霧眼期就提早落嚟
+  if (s.climbUntil > 0){
+    if (s.day >= s.climbUntil) endClimb(s.name + " 玩夠喇，自己由攀爬木慢慢落返嚟，攀爬木已經收返好。");
+    else if (s.security < 25 || s.phase === "blue") endClimb(s.name + " 唔係幾安心，由攀爬木溜咗落嚟，攀爬木已經收返好。");
+    else { s.hiding = false; s.explore = false; } // 喺木上面就唔會同時匿埋
+  }
+}
+// 攀爬木
+const CLIMB_DAYS = 0.25; // 喺木上面玩大約 0.25 個遊戲日（現實約 30 分鐘）
+function onClimb(){ return state.climbUntil > state.day; }
+function climbedToday(){ return Math.floor(state.climbLast) === Math.floor(state.day); }
+function endClimb(msg){
+  const s = state;
+  s.climbUntil = 0; s.hiding = false; s.explore = false;
+  s.moodNext = s.day + rnd(0.3, 0.6); // 落返嚟先盤一陣，等陣再諗去邊
+  say(msg);
+}
+// 喺攀爬木上面時，要拎起／搬走佢嘅動作先等佢落嚟（回傳 true = 擋咗）
+const CLIMB_WAIT = {
+  feed: "等佢落嚟先餵啦，喺木上面食嘢易跌落嚟。",
+  hold: "唔好硬拉佢落嚟，等佢落嚟先上手啦。",
+  soak: "等佢落嚟先泡澡啦。",
+  weigh: "等佢落嚟先量體重啦。"
+};
+function climbBlocked(what){
+  if (!onClimb() || !CLIMB_WAIT[what]) return false;
+  say(state.name + " 喺攀爬木上面玩緊，" + CLIMB_WAIT[what]);
+  commit();
+  return true;
 }
 
 function shedStep(dt){
@@ -950,7 +993,10 @@ function catchUp(){
 
 /* ───────── 動作 ───────── */
 function recentCount(arr, within){ return arr.filter(d => state.day - d < within).length; }
-function tense(days){ state.tenseUntil = Math.max(state.tenseUntil, state.day + days); state.hiding = false; state.explore = false; }
+function tense(days){
+  if (state.climbUntil > 0) endClimb(state.name + " 一緊張就由攀爬木溜咗落嚟，攀爬木已經收返好。");
+  state.tenseUntil = Math.max(state.tenseUntil, state.day + days); state.hiding = false; state.explore = false;
+}
 
 function regurgitate(){
   const s = state;
@@ -968,6 +1014,7 @@ function regurgitate(){
 
 function act(name){
   const s = state;
+  if (climbBlocked(name)) return;
   switch (name){
     case "water":
       s.water = 100; s.dirt = 0; say("換咗一盆乾淨水。"); break;
@@ -1009,9 +1056,10 @@ function act(name){
       if (digesting()){ s.bond = clamp(s.bond + 1, 0, 100); s.security = clamp(s.security - 2, 0, 100); say("佢消化緊，輕輕掃一下就好，唔好拎起。"); break; }
       s.bond = clamp(s.bond + 2, 0, 100);
       s.security = clamp(s.security - (s.bond > 50 ? 0 : 2), 0, 100);
-      say("輕輕摸咗佢背脊，佢吐吓條脷探吓你。親密度 +2"); break;
+      say((onClimb() ? "趁佢喺攀爬木上面，" : "") + "輕輕摸咗佢背脊，佢吐吓條脷探吓你。親密度 +2"); break;
     }
     case "hold": doHold(false); return;
+    case "climb": doClimb(); return;
     case "weigh": doWeigh(false); return;
   }
   commit();
@@ -1036,6 +1084,29 @@ function doHold(force){
   s.security = clamp(s.security - (s.bond > 60 ? 0 : s.bond < 30 ? 6 : 3), 0, 100);
   s.explore = true; s.hiding = false;
   say("將 " + s.name + " 放上手，佢慢慢喺你手指之間穿嚟穿去，暖笠笠。親密度 +6");
+  commit();
+}
+
+/* 上攀爬木：放一條攀爬木入箱畀佢爬，玩完（約 0.25 日）佢自己落返嚟、木收走。
+   每條蛇每個遊戲日一次；擋住嘅情況同「上手」一樣，但只係提示，唔扣數。 */
+function doClimb(){
+  const s = state;
+  if (onClimb()){ say(s.name + " 已經喺攀爬木上面玩緊喇。"); commit(); return; }
+  if (climbedToday()){ say(s.name + " 今日玩過攀爬木喇，聽日再嚟。"); commit(); return; }
+  if (s.hiding){ say(s.name + " 喺躲避屋度休息緊，唔好硬拎佢出嚟玩攀爬木啦。"); commit(); return; }
+  if (digesting()){
+    openDialog("啱食完喎！", "<p>" + esc(s.name) + " 喺 " + sinceFeed().toFixed(1) + " 日前先食完嘢。消化期爬上爬落會壓住個肚，好易<b>吐食</b>。</p><p>等多大約 " + Math.max(0.1, 2 - sinceFeed()).toFixed(1) + " 日先玩攀爬木啦。</p>",
+      [{label: "好，遲啲先", solid: true}]);
+    return;
+  }
+  if (s.phase === "blue"){ say("蛻皮前眼霧霧哋，" + s.name + " 睇唔清楚，放佢上木會嚇親。蛻完皮先玩攀爬木啦。"); commit(); return; }
+  if (currentPose() === "ball"){ say(s.name + " 仲縮成一個球，好緊張。等佢放鬆先玩攀爬木啦。"); commit(); return; }
+  if (s.security < 35){ say(s.name + " 本身有啲唔安心，暫時唔好玩攀爬木。先改善溫度同清潔啦。"); commit(); return; }
+  s.climbLast = s.day; s.climbUntil = s.day + CLIMB_DAYS;
+  s.hiding = false; s.explore = false;
+  s.security = clamp(s.security + 2, 0, 100);
+  s.bond = clamp(s.bond + 3, 0, 100);
+  say("放咗條攀爬木入箱，" + s.name + " 慢慢爬上去，伏喺木上面四圍望，郁吓郁吓好開心。安心感 +2、親密度 +3");
   commit();
 }
 
@@ -1183,6 +1254,7 @@ function headSVG(c, peek){
 
 function currentPose(){
   const s = state;
+  if (onClimb()) return "climb";
   if (s.tenseUntil > s.day || s.security < 25) return "ball";
   if (s.hiding) return "hide";
   if (s.explore) return "explore";
@@ -1191,9 +1263,10 @@ function currentPose(){
 
 let lastSnakeKey = "";
 function renderSnake(){
-  const s = state, pose = currentPose(), c = snakeColors();
+  const s = state, pose0 = currentPose(), c = snakeColors();
+  const pose = pose0 === "climb" ? "explore" : pose0; // 可愛畫風冇爬木圖：用最接近嘅探頭姿勢，再加標籤
   const bulge = digesting() && s.feedLog.length && s.feedLog[s.feedLog.length - 1].ok;
-  const key = [pose, s.phase, s.eye, bulge, s.stuckShed].join("|");
+  const key = [pose0, s.phase, s.eye, bulge, s.stuckShed].join("|");
   if (key === lastSnakeKey) return;
   lastSnakeKey = key;
   const g = $("#snakeG");
@@ -1307,6 +1380,7 @@ function renderScene(){
   $(".tank").classList.toggle("is-real", real);
   $(".tank").classList.toggle("frame-real", want);
   $("#artWait").hidden = !(want && !real);
+  $("#cuteClimbTag").hidden = real || !onClimb();
   const fb = artFallback(s);
   $("#artNote").textContent = fb; $("#artNote").hidden = !fb;
   if (real){ lastSnakeKey = ""; renderReal(); }
@@ -1325,7 +1399,10 @@ const REAL_POS = {
   "coil-black":  {cx: 60, by: 87, wp: 25.7},
   "peek-black":  {cx: 60, by: 87, wp: 25.7},
   "foggy-black": {cx: 60, by: 87, wp: 25.7},
-  "coil-fed":    {cx: 60, by: 87, wp: 25.7}   // 同 coil 對位，只係個肚微微鼓起
+  "coil-fed":    {cx: 60, by: 87, wp: 25.7},  // 同 coil 對位，只係個肚微微鼓起
+  // 攀爬木：蛇＋木一張圖，橫放喺木屑上；影只墊喺木頭貼地嗰段（sx = 影中心偏移、sw = 影闊佔圖闊、st = 影頂離底邊、sh = 影高）
+  climb:         {cx: 58, by: 90, wp: 52, sx: 0, sw: 0.86, st: 5.6, sh: 8},
+  "climb-black": {cx: 58, by: 90, wp: 52, sx: 0, sw: 0.86, st: 5.6, sh: 8}
 };
 // 盤住先有嘅細節：吐信（coil／coil-black 各有一張加咗舌頭嘅圖，像素對位）、食飽（得藍眼）、殘皮疊圖
 const SHED_ON_BLACK = true; // 殘皮透明圖疊落黑眼盤住圖：試過完全落喺蛇身上
@@ -1339,6 +1416,8 @@ const REAL_ALT = {
   "coil-fed": "白色藍眼球蟒盤埋一嚿，個肚微微鼓起，消化緊",
   tense: "白色球蟒縮成一個球，個頭收埋喺身體中間，有啲緊張",
   rest: "白色球蟒縮喺石屋洞口入面休息，探出個頭",
+  climb: "白色藍眼球蟒伏喺一條有藤葉嘅粗攀爬木上面，個頭向前望",
+  "climb-black": "白色黑眼球蟒伏喺一條有藤葉嘅粗攀爬木上面，個頭向前望",
   restBlack: "白色黑眼球蟒盤埋喺石屋洞口入面休息"
 };
 // 木屑上面固定嘅便便位置（避開蛇、石屋同水盆）
@@ -1347,6 +1426,7 @@ function realPose(s){
   const p = currentPose(), bk = s.eye === "black" ? "-black" : "";
   const pick = (n) => ({img: n, alt: REAL_ALT[n], pos: REAL_POS[n], k: 1});
   if (p === "hide") return bk ? {img: "coil-black", hole: true, black: true, alt: REAL_ALT.restBlack} : {img: "rest", hole: true, alt: REAL_ALT.rest};
+  if (p === "climb") return Object.assign(pick("climb" + bk), {climb: true}); // 蛇同木同一張圖：唔吐信、唔疊殘皮
   if (p === "ball") return Object.assign(pick("ball"), {tense: true, alt: REAL_ALT.tense});
   if (s.phase === "blue") return pick("foggy" + bk);
   if (p === "explore") return pick("peek" + bk);
@@ -1366,7 +1446,9 @@ function realBox(P){
   const left = P.pos.cx - w / 2, top = P.pos.by - hPct;
   return {
     snake: "left:" + left.toFixed(2) + "%;width:" + w.toFixed(2) + "%;bottom:" + (100 - P.pos.by).toFixed(2) + "%",
-    shadow: "left:" + (P.pos.cx - w * 0.5).toFixed(2) + "%;width:" + w.toFixed(2) + "%;top:" + (P.pos.by - 6.2).toFixed(2) + "%",
+    shadow: P.pos.sw ?
+      "left:" + (P.pos.cx + w * (P.pos.sx - P.pos.sw / 2)).toFixed(2) + "%;width:" + (w * P.pos.sw).toFixed(2) + "%;top:" + (P.pos.by - P.pos.st).toFixed(2) + "%;height:" + P.pos.sh + "%" :
+      "left:" + (P.pos.cx - w * 0.5).toFixed(2) + "%;width:" + w.toFixed(2) + "%;top:" + (P.pos.by - 6.2).toFixed(2) + "%",
     sweat: "left:" + (left + w * 0.01).toFixed(2) + "%;top:" + (top + hPct * 0.04).toFixed(2) + "%"
   };
 }
@@ -1413,7 +1495,7 @@ function renderReal(){
   sc.classList.toggle("wait", realImgs !== "ok");
   sc.classList.toggle("heat-off", !s.heaterOn);
   sc.classList.toggle("dull", s.phase === "blue");
-  const key = [P.img, !!P.hole, !!P.tense, P.tongue || "", !!P.shed].join("|");
+  const key = [P.img, !!P.hole, !!P.tense, P.tongue || "", !!P.shed, !!P.climb].join("|");
   realTongue = !!P.tongue;
   if (!realTongue) tongueOff();
   if (key !== lastRealKey){
@@ -1433,6 +1515,7 @@ function renderReal(){
       hi.alt = P.alt;
     }
     $("#rSnake").hidden = !!P.hole;
+    $("#rSnake").classList.toggle("climb", !!P.climb);
     $("#rShadow").hidden = !!P.hole;
     $("#rSweat").hidden = !P.tense;
     if (!P.hole){
@@ -1494,7 +1577,7 @@ function thumbReal(){
   } else {
     const b = realBox(P), sz = REAL_SIZE[P.img];
     snake = '<span class="rshadow" style="' + b.shadow + '"></span>' +
-      '<span class="rsnake" style="' + b.snake + '"><img src="img/real-' + P.img + '.webp" width="' + sz[0] + '" height="' + sz[1] + '" alt="" decoding="async">' +
+      '<span class="rsnake' + (P.climb ? " climb" : "") + '" style="' + b.snake + '"><img src="img/real-' + P.img + '.webp" width="' + sz[0] + '" height="' + sz[1] + '" alt="" decoding="async">' +
         (P.shed ? '<img class="rshed" src="img/real-shed-overlay.webp" width="900" height="573" alt="" decoding="async">' : "") + '</span>' +
       (P.tense ? '<span class="rsweat" style="' + b.sweat + '">' + $("#rSweat").innerHTML + '</span>' : "");
   }
@@ -1509,6 +1592,7 @@ function thumbReal(){
 function word(v){ return v >= 70 ? "好好" : v >= 45 ? "一般" : v >= 25 ? "偏低" : "好低"; }
 function statusLine(){
   const s = state, pose = currentPose(), n = s.name;
+  if (pose === "climb") return n + " 喺攀爬木上面玩緊，伏喺木度四圍望，玩夠自己會落返嚟。";
   if (pose === "ball") return n + " 縮成一個球——佢有啲緊張，畀佢靜一靜就會鬆返。";
   if (s.stuckShed) return n + " 身上仲黐住少少舊皮，幫佢泡澡或者補濕啦。";
   if (pose === "hide") return n + " 喺躲避屋度休息，探個頭出嚟望吓。球蟒鍾意匿埋，好正常。";
@@ -1535,6 +1619,9 @@ function tipsList(){
   if (digesting()) t.push(["", "消化中：大約再 " + (2 - since).toFixed(1) + " 日先好上手或者量體重。"]);
   if (s.security < 40) t.push(["warn", "安心感低：少啲上手，執好溫度同清潔，畀佢喺躲避屋休息。"]);
   if (s.bond < 40 && !digesting() && s.phase === "normal" && s.security >= 40) t.push(["", "想親近啲？每日摸摸或者上手一次就夠，唔好太密。"]);
+  if (onClimb()) t.push(["ok", "佢喺攀爬木上面玩緊：摸摸、換水、清潔可以照做；餵食、上手、泡澡、量體重等佢落嚟先。"]);
+  else if (!t.some(x => x[0] === "warn") && !climbedToday() && !s.hiding && !digesting() && s.phase === "normal" &&
+    currentPose() !== "ball" && s.security >= 50) t.push(["", "今日未玩攀爬木：撳「上攀爬木」放條木入去，畀佢爬吓郁吓。"]);
   if (!t.length) t.push(["ok", "一切都好，佢好舒服。可以坐低睇佢呼吸。"]);
   return t.slice(0, 5);
 }
@@ -1582,13 +1669,14 @@ function needFlags(){
   const need = f.length > 0;
   if (s.phase !== "normal" && !(s.humidity < 70)) f.push(["", "蛻皮期"]);
   if (digesting()) f.push(["", "消化中"]);
+  if (onClimb()) f.push(["good", "喺攀爬木玩緊"]);
   if (s.shedSkin) f.push(["good", "有完整蛇皮"]);
   if (!need) f.unshift(["good", "狀態良好"]);
   return {need, flags: f};
 }
 
 function thumbSVG(){
-  const s = state, c = snakeColors(), pose = currentPose();
+  const s = state, c = snakeColors(), pose = currentPose() === "climb" ? "explore" : currentPose();
   const lamp = s.heaterOn ? '<path d="M16 3 L56 3 L112 82 L-40 82 Z" fill="#ffad45" opacity="' + (0.1 + (s.heatTarget - 28) * 0.012).toFixed(3) + '"/>' : "";
   const lvl = s.water / 100, dirt = s.dirt / 100;
   const wcol = "rgb(" + Math.round(143 - 40 * dirt) + "," + Math.round(198 - 80 * dirt) + "," + Math.round(203 - 120 * dirt) + ")";
@@ -1633,7 +1721,7 @@ function thumbSVG(){
 
 function poseWord(){
   const p = currentPose();
-  return p === "ball" ? "縮成一球" : p === "hide" ? "匿喺躲避屋" : p === "explore" ? "四圍探索" : "盤埋休息";
+  return p === "climb" ? "喺攀爬木玩緊" : p === "ball" ? "縮成一球" : p === "hide" ? "匿喺躲避屋" : p === "explore" ? "四圍探索" : "盤埋休息";
 }
 
 function renderRoom(){
@@ -1680,6 +1768,7 @@ function renderTank(){
   if (s.phase === "normal") b.push(["", "下次蛻皮約 " + Math.max(0, s.nextShed - s.day).toFixed(0) + " 日後"]);
   if (digesting()) b.push(["warn", "消化中 · 唔好上手"]);
   if (currentPose() === "hide") b.push(["good", "喺躲避屋休息"]);
+  if (onClimb()) b.push(["good", "喺攀爬木玩緊 · 大約再玩 " + Math.max(1, Math.ceil((s.climbUntil - s.day) * DAY_MS / 60000)) + " 分鐘"]);
   if (s.shedSkin) b.push(["good", "完整蛇皮！"]);
   $("#badges").innerHTML = b.map(x => '<li class="' + x[0] + '">' + esc(x[1]) + "</li>").join("");
   $("#feedInfo").textContent = "上次餵食：" + Math.max(0, sinceFeed()).toFixed(1) + " 日前";
@@ -1687,6 +1776,7 @@ function renderTank(){
   $("#hWater").textContent = "水量 " + Math.round(s.water) + "%";
   $("#hClean").textContent = s.poops.length ? s.poops.length + " 坨要執" : "乾淨";
   $("#hWeigh").textContent = Math.round(s.weight) + " 克";
+  $("#hClimb").textContent = onClimb() ? "玩緊" : climbedToday() ? "今日玩過" : "放木俾佢爬";
   $("#btnClean").classList.toggle("attn", s.poops.length > 0);
   $("#btnWater").classList.toggle("attn", s.water < 30 || s.dirt > 55);
   $("#btnSpray").classList.toggle("attn", (s.phase !== "normal" && s.humidity < 70) || s.humidity < 50);
@@ -1744,7 +1834,7 @@ function buildChips(){
 }
 
 function bind(){
-  $("#btnFeed").onclick = openFeed;
+  $("#btnFeed").onclick = () => { if (!climbBlocked("feed")) openFeed(); };
   $("#btnWater").onclick = () => act("water");
   $("#btnClean").onclick = () => act("clean");
   $("#btnSpray").onclick = () => act("spray");
@@ -1752,6 +1842,7 @@ function bind(){
   $("#btnTouch").onclick = () => act("touch");
   $("#btnHold").onclick = () => act("hold");
   $("#btnWeigh").onclick = () => act("weigh");
+  $("#btnClimb").onclick = () => act("climb");
   $("#heaterToggle").onchange = (e) => { state.heaterOn = e.target.checked; say(state.heaterOn ? "開咗加熱墊同保溫燈。" : "熄咗加熱墊同保溫燈——太凍佢會唔安心同冇胃口。"); commit(); };
   $("#heatTarget").oninput = (e) => { state.heatTarget = Number(e.target.value); $("#heatOut").textContent = state.heatTarget + "°C"; renderScene(); };
   $("#heatTarget").onchange = () => { say("溫控器設定熱區 " + state.heatTarget + "°C。"); commit(); };
