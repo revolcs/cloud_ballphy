@@ -4,176 +4,230 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>雲養球蟒</title>
-<meta name="claude:search" content="一個手機都玩得順手的療癒網頁小遊戲，喺網上「雲養」全身純白、藍眼或黑眼嘅 BEL 白化球蟒，最多 6 個飼養箱，蛇房一格一個箱，一眼睇到邊條肚餓、要清潔、要換水、蛻皮要噴水或者緊張。入箱可以解凍鼠仔餵食、換水、清便便、調溫控器、噴水、泡澡、摸摸上手、量體重，經歷蛻皮週期，每箱有自己嘅成長紀錄同日誌。畫面可以喺寫實相片風（暖光飼養箱，蛇會盤住、探頭、霧眼、匿喺石洞口）同程式畫嘅可愛畫風之間切換。所有箱共用同一個遊戲時鐘（現實 2 小時等於遊戲 1 日），進度存喺本機，亦可以揀同步去自己嘅私人 GitHub 倉庫，喺手機同電腦之間換機接住玩。">
+<meta name="claude:search" content="一個手機都玩得順手嘅療癒網頁小遊戲，喺網上「雲養」全身純白、藍眼或黑眼嘅 BEL 白化球蟒，最多 6 個飼養箱，蛇房一格一個箱，一眼睇到邊條肚餓、要清潔、要換水、蛻皮要噴水或者緊張。入箱可以解凍鼠仔餵食、換水、清便便、調溫控器、噴水、泡澡、摸摸上手、量體重，經歷蛻皮週期，每箱有自己嘅成長紀錄同日誌。介面係糖果貼紙風：粉紅底、白色卡、深紫粗框立體按鈕同藥丸標籤；飼養箱可以喺寫實相片風（暖光日光箱，蛇會盤住、探頭、霧眼、縮成球、匿喺石洞口）同程式畫嘅夜晚可愛畫風之間切換。所有箱共用同一個遊戲時鐘（現實 2 小時等於遊戲 1 日），進度存喺本機，亦可以同步去私人 GitHub 倉庫換機接住玩。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;600;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* 版面構想：成頁係熄咗燈嘅房，只有左上角一盞琥珀色保溫燈大膽地照落飼養箱（全頁唯一嘅大膽位）；下面嘅照顧區好安靜，似貼喺箱邊嘅手寫飼養卡同間尺記錄。 */
-  --night:#17120f;   /* 熄燈房間嘅暖黑 */
-  --ink:#f2e9db;     /* 主要文字：燈下嘅紙色 */
-  --dim:#a6988a;     /* 次要文字 */
-  --lamp:#ffad45;    /* 保溫燈琥珀色（重點色） */
-  --glass:#8fc6cb;   /* 玻璃／水／濕度／藍眼 */
-  --ember:#ef8a6c;   /* 要留意嘅提示 */
-  --font-body:"LXGW WenKai TC","PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif;
-  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  --panel:color-mix(in srgb,var(--night) 90%,var(--ink));
-  --line:color-mix(in srgb,var(--night) 78%,var(--ink));
-  color-scheme:dark;
+  /* 糖果貼紙風：粉紅底＋白卡，全部用深墨紫粗框、底邊加厚，似貼紙／立體按鈕。
+     主要按鈕薰衣草紫，次要按鈕天藍；檸檬黃做進度同強調；薄荷綠＝狀態良好；蜜桃＝要照顧（一定配文字）。 */
+  --bg:#FFE3F1;        /* 頁面底（粉） */
+  --card:#FFFFFF;      /* 卡片 */
+  --ink:#2B2140;       /* 文字＋外框 */
+  --ink-2:#6B5E85;     /* 次要文字 */
+  --lav:#C7B8FF;  --lav-ink:#26215C;   /* 主要按鈕 */
+  --sky:#BDEBFF;  --sky-ink:#042C53;   /* 次要按鈕／環境 */
+  /* 語意色 */
+  --lemon:#FFD45C;                      /* 進度、強調 */
+  --mint:#C9F2E4; --mint-ink:#085041;   /* 狀態良好 */
+  --peach:#FFCBB8; --peach-ink:#7A2410; /* 要照顧 */
+  --coral:#FF8F78;                      /* 偏低嘅進度條 */
+  /* 由上面調出嚟嘅輔助色 */
+  --soft:color-mix(in srgb,var(--bg) 30%,var(--card));      /* 安靜區塊 */
+  --dot:color-mix(in srgb,var(--bg) 78%,#ff8cc6);           /* 底色波點 */
+  --line:color-mix(in srgb,var(--ink) 22%,transparent);     /* 細分隔線 */
+  --peach-soft:color-mix(in srgb,var(--peach) 38%,var(--card));
+  --scrim:color-mix(in srgb,var(--ink) 55%,transparent);
+  /* 場景底色（圖未畫好嗰一刻都唔會係白／黑一片） */
+  --box-night:#1a1410;   /* 可愛畫風：夜晚深色箱 */
+  --box-sand:#e6d1ad;    /* 寫實畫風：暖色木屑 */
+  --font-body:"Nunito","Chiron GoRound TC","PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+  --edge:2px solid var(--ink);
+  --lift:0 4px 0 var(--ink);   /* 加厚底邊（實色，唔係模糊陰影） */
+  --r-lg:22px; --r-md:16px; --r-sm:12px;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-html{background:var(--night)}
+html{background:var(--bg);color:var(--ink)}
+html,body{margin:0}
 body{
-  background:var(--night);color:var(--ink);font-family:var(--font-body);
-  font-size:16px;line-height:1.55;overflow-x:hidden;position:relative;
-  -webkit-text-size-adjust:100%;
+  min-height:100%;color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;
+  background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.6px,transparent 2.2px);background-size:22px 22px;
+  overflow-x:hidden;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums;
 }
-.lamp-glow{
-  position:absolute;inset:0 0 auto 0;height:720px;pointer-events:none;z-index:0;
-  background:
-    radial-gradient(420px 380px at 18% -40px,color-mix(in srgb,var(--lamp) 42%,transparent),transparent 70%),
-    radial-gradient(900px 600px at 10% -120px,color-mix(in srgb,var(--lamp) 14%,transparent),transparent 75%);
-  transition:opacity 1.2s;
-}
-body.heat-off .lamp-glow{opacity:.25}
-.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 48px}
 h1,h2,h3,p{margin:0}
 button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--lamp);outline-offset:3px;border-radius:3px}
+a{color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+::selection{background:var(--lemon);color:var(--ink)}
+[hidden]{display:none!important}
 
 /* ── 頂部 ── */
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.kicker{font-size:.8rem;letter-spacing:.18em;color:var(--lamp)}
-.top h1{font-size:clamp(2.1rem,9vw,3.4rem);font-weight:700;line-height:1.05;color:var(--ink);
-  text-shadow:0 0 28px color-mix(in srgb,var(--lamp) 45%,transparent)}
-.clock{font-family:var(--font-mono);font-size:.85rem;color:var(--dim);text-align:right}
-.clock b{color:var(--ink);font-size:1.15rem}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 12px;flex-wrap:wrap;margin-bottom:16px}
+.top > div:first-child{min-width:0;flex:1 1 150px}
+.kicker{display:inline-block;margin-top:2px;padding:1px 10px;font-size:.76rem;font-weight:800;letter-spacing:.04em;
+  color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
+.top h1{margin-top:6px;font-size:clamp(2.2rem,10vw,3.3rem);font-weight:900;line-height:1.08;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.top-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.clock{padding:3px 12px 4px;font-size:.78rem;line-height:1.35;color:var(--ink-2);text-align:right;
+  background:var(--card);border:var(--edge);border-radius:var(--r-sm)}
+.clock b{color:var(--ink);font-size:1.2rem;font-weight:900}
+
+/* ── 共用：貼紙按鈕 ── */
+.btn,.back,.act,.art-seg{transition:transform .08s ease-out,box-shadow .08s ease-out,background-color .15s}
+.btn{min-height:44px;padding:6px 18px;margin-bottom:4px;border:var(--edge);border-radius:999px;cursor:pointer;touch-action:manipulation;
+  background:var(--sky);color:var(--sky-ink);font-weight:800;box-shadow:var(--lift)}
+.btn:hover{background:color-mix(in srgb,var(--sky) 80%,var(--card))}
+.btn.solid{background:var(--lav);color:var(--lav-ink)}
+.btn.solid:hover{background:color-mix(in srgb,var(--lav) 82%,var(--card))}
+.btn.quiet{background:var(--card);color:var(--ink-2);box-shadow:0 2px 0 var(--ink);font-weight:700}
+.btn:active,.back:active,.act:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.btn.quiet:active{transform:translateY(2px)}
+.btn:disabled{cursor:progress;opacity:.7}
+.note{font-size:.82rem;color:var(--ink-2)}
+
+/* ── 返回蛇房 ── */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;margin:0 0 12px;
+  border:var(--edge);border-radius:999px;background:var(--sky);color:var(--sky-ink);text-decoration:none;font-weight:800;box-shadow:var(--lift)}
+.back:hover{background:color-mix(in srgb,var(--sky) 80%,var(--card))}
+.back.low{margin:20px 0 4px}
+
+/* ── 畫風切換（顯示偏好，全部箱共用） ── */
+.art-seg{display:inline-flex;gap:2px;padding:3px;border:var(--edge);border-radius:999px;background:var(--card);box-shadow:0 3px 0 var(--ink)}
+.art-seg button{min-height:40px;min-width:52px;padding:4px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);
+  font-size:.86rem;font-weight:700;cursor:pointer;touch-action:manipulation}
+.art-seg button[aria-pressed="true"]{background:var(--lav);color:var(--lav-ink);font-weight:900;box-shadow:inset 0 0 0 2px var(--ink)}
+.art-seg button:focus-visible{outline-offset:1px}
+.art-note{margin-top:10px}
 
 /* ── 版面 ── */
-.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
 @media (min-width:900px){
-  .layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+  .layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:28px}
   .tank-col{position:sticky;top:16px}
 }
 
-/* ── 飼養箱 ── */
-.tank{
-  position:relative;border:6px solid #2c231c;border-top-width:10px;border-radius:4px 4px 10px 10px;
-  background:#120e0b;overflow:hidden;
-  box-shadow:0 0 0 1px #000,0 20px 60px -20px color-mix(in srgb,var(--lamp) 50%,transparent),inset 0 0 0 1px #3a2f25;
-}
+/* ── 飼養箱：白邊貼紙框住場景（寫實／可愛都一樣） ── */
+.tank{position:relative;padding:7px;background:var(--card);border:var(--edge);border-bottom-width:6px;border-radius:var(--r-lg)}
+.tank-in{position:relative;overflow:hidden;border-radius:15px;background:var(--box-night);isolation:isolate}
+.tank.is-real .tank-in{background:var(--box-sand)}
 .tank svg{display:block;width:100%;height:auto}
-.status-line{margin-top:12px;font-size:1.05rem;min-height:1.6em}
-.badges{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.badges li{font-size:.82rem;padding:3px 9px;border:1px solid var(--line);color:var(--dim);border-radius:2px}
-.badges li.warn{border-color:var(--ember);color:var(--ember)}
-.badges li.good{border-color:color-mix(in srgb,var(--glass) 60%,transparent);color:var(--glass)}
+/* 揀咗寫實：圖未載好之前用可愛箱頂住，但框嘅比例一開始就用相片比例，換圖時唔會跳 */
+.tank.frame-real .tank-in{aspect-ratio:1400/788}
+.tank.frame-real #scene{height:100%}
+.art-wait{position:absolute;left:10px;bottom:10px;z-index:8;margin:0;padding:1px 10px;font-size:.72rem;font-weight:800;
+  color:var(--ink);background:var(--card);border:var(--edge);border-radius:999px}
+.status-line{margin-top:14px;font-size:1.08rem;font-weight:700;line-height:1.5;min-height:1.6em}
 
-/* ── 區段標題 ── */
-.sec{margin-top:4px}
-.sec h2{font-size:1rem;font-weight:700;color:var(--lamp);letter-spacing:.08em;margin-bottom:10px;
-  display:flex;align-items:baseline;gap:10px}
-.sec h2 small{font-size:.78rem;color:var(--dim);font-weight:400;letter-spacing:0}
+/* ── 標籤（藥丸） ── */
+.badges{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.badges li{font-size:.8rem;font-weight:700;line-height:1.35;padding:3px 10px;border:var(--edge);border-radius:999px;background:var(--card);color:var(--ink)}
+.badges li.warn{background:var(--peach);color:var(--peach-ink)}
+.badges li.good{background:var(--mint);color:var(--mint-ink)}
 
-/* ── 照顧動作 ── */
-.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.act{
-  min-height:64px;padding:8px 4px 7px;border:1px solid var(--line);background:var(--panel);
-  border-radius:3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  transition:border-color .2s,background .2s,transform .1s;touch-action:manipulation;
-}
-.act:hover{border-color:color-mix(in srgb,var(--lamp) 60%,transparent)}
-.act:active{transform:translateY(1px)}
-.act .l{font-size:1.08rem;font-weight:700;line-height:1.2}
-.act .h{font-size:.7rem;color:var(--dim);line-height:1.2;text-align:center}
-.act.feed{border-color:var(--lamp);background:color-mix(in srgb,var(--lamp) 14%,var(--night))}
-.act.attn{box-shadow:inset 0 -3px 0 var(--ember)}
+/* ── 區段 ── */
+.sec h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:12px;font-size:1.12rem;font-weight:900;color:var(--ink)}
+.sec h2 small{font-size:.8rem;font-weight:700;color:var(--ink-2)}
+.panel{padding:12px 14px 10px;background:var(--card);border:var(--edge);border-bottom-width:5px;border-radius:var(--r-md)}
+.panel h2{margin-bottom:6px}
 
-/* ── 環境 ── */
-.env{margin-top:14px;padding:12px 14px;border-left:3px solid var(--lamp);background:color-mix(in srgb,var(--night) 94%,var(--ink))}
-.env-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.env-row + .env-row{margin-top:10px}
-.switch{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
-.switch input{width:22px;height:22px;accent-color:var(--lamp);margin:0}
-.read{font-family:var(--font-mono);font-size:.85rem;color:var(--dim)}
-.read b{color:var(--ink);font-weight:600}
-.read b.bad{color:var(--ember)}
+/* ── 照顧動作（全頁最突出） ── */
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
+.act{position:relative;min-height:68px;padding:8px 4px 7px;margin-bottom:4px;border:var(--edge);border-radius:var(--r-md);background:var(--card);
+  box-shadow:var(--lift);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation}
+.act:hover{background:var(--soft)}
+.act .l{font-size:1.06rem;font-weight:900;line-height:1.2}
+.act .h{font-size:.72rem;font-weight:600;color:var(--ink-2);line-height:1.2;text-align:center}
+.act.feed{background:var(--lav);color:var(--lav-ink)}
+.act.feed .h{color:var(--lav-ink)}
+.act.feed:hover{background:color-mix(in srgb,var(--lav) 82%,var(--card))}
+.act.attn{background:var(--peach);color:var(--peach-ink)}
+.act.attn .h{color:var(--peach-ink);font-weight:800}
+.act.attn::after{content:"要做";position:absolute;top:-10px;right:-4px;padding:0 6px;font-size:.66rem;font-weight:900;line-height:1.55;
+  color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
+
+/* ── 環境（天藍卡） ── */
+.env{margin-top:14px;padding:10px 14px 12px;background:var(--sky);color:var(--sky-ink);border:var(--edge);border-bottom-width:5px;border-radius:var(--r-md)}
+.env-row{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.env-row + .env-row{margin-top:6px}
+.env .note{color:var(--sky-ink)}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-weight:700}
+.switch input{width:22px;height:22px;accent-color:var(--lav-ink);margin:0}
+.read{font-size:.84rem;color:var(--sky-ink)}
+.read b{color:var(--ink);font-weight:900}
+.read b.bad{padding:0 6px;background:var(--peach);color:var(--peach-ink);border-radius:999px;box-shadow:inset 0 0 0 2px var(--ink)}
 .range-wrap{flex:1 1 200px;display:flex;align-items:center;gap:10px}
-.range-wrap label{white-space:nowrap;font-size:.9rem}
-input[type=range]{flex:1;min-width:0;accent-color:var(--lamp);height:32px}
-.range-wrap output{font-family:var(--font-mono);min-width:3.6em;text-align:right}
+.range-wrap label{white-space:nowrap;font-size:.92rem;font-weight:700}
+input[type=range]{flex:1;min-width:0;accent-color:var(--lav-ink);height:32px}
+.range-wrap output{min-width:3.4em;text-align:right;font-weight:900;color:var(--ink)}
 
-/* ── 狀態 ── */
+/* ── 狀態條 ── */
 .meters{list-style:none;margin:0;padding:0}
-.meters li{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.2em;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
-.meters .nm{font-size:.95rem}
-.bar{height:8px;background:color-mix(in srgb,var(--night) 80%,var(--ink));border-radius:0;position:relative;overflow:hidden}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--lamp);transition:width .6s}
-.bar i.low{background:var(--ember)}
-.bar i.cool{background:var(--glass)}
-.meters .vw{font-size:.8rem;color:var(--dim);text-align:right}
-.meters .vw.low{color:var(--ember)}
+.meters li{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3em;align-items:center;gap:10px;padding:7px 0}
+.meters li + li{border-top:2px dotted var(--line)}
+.meters .nm{font-size:.95rem;font-weight:700}
+.bar{position:relative;height:16px;background:var(--soft);border:var(--edge);border-radius:999px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--lemon);border-right:2px solid var(--ink);transition:width .6s}
+.bar i.low{background:var(--coral)}
+.bar i.cool{background:var(--sky)}
+.meters .vw{font-size:.8rem;font-weight:700;color:var(--ink-2);text-align:right}
+.meters .vw.low{color:var(--peach-ink);font-weight:900}
 
 /* ── 提示 ── */
-.tips{list-style:none;margin:0;padding:0}
-.tips li{padding:6px 0 6px 18px;position:relative;font-size:.95rem}
-.tips li::before{content:"";position:absolute;left:2px;top:.95em;width:8px;height:2px;background:var(--lamp)}
-.tips li.ok::before{background:var(--glass)}
+.tips{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tips li{position:relative;padding:6px 10px 6px 32px;font-size:.94rem;border-radius:var(--r-sm)}
+.tips li::before{content:"";position:absolute;left:9px;top:.78em;width:12px;height:12px;border:var(--edge);border-radius:50%;background:var(--lemon)}
+.tips li.warn{background:var(--peach-soft);color:var(--ink)}
+.tips li.warn::before{background:var(--coral)}
+.tips li.ok{background:color-mix(in srgb,var(--mint) 55%,var(--card))}
+.tips li.ok::before{background:var(--mint)}
 
-/* ── 日誌 ── */
+/* ── 日誌（安靜） ── */
 .log{list-style:none;margin:0;padding:0}
-.log li{min-height:32px;padding:6px 0 5px;font-size:.9rem;display:flex;gap:10px;border-bottom:1px solid var(--line)}
-.log time{font-family:var(--font-mono);font-size:.75rem;color:var(--dim);white-space:nowrap;padding-top:2px}
+.log li{display:flex;gap:10px;min-height:32px;padding:6px 0;font-size:.88rem;border-bottom:2px dotted var(--line)}
+.log time{font-size:.74rem;font-weight:700;color:var(--ink-2);white-space:nowrap;padding-top:2px}
 
-/* ── 摺疊區 ── */
-details{border-top:1px solid var(--line);padding:10px 0}
-summary{cursor:pointer;font-weight:700;color:var(--lamp);min-height:36px;display:flex;align-items:center;list-style:none}
+/* ── 摺疊區（成長紀錄、設定、GitHub 同步：安靜啲） ── */
+details{margin-top:14px;padding:2px 14px;background:var(--soft);border:var(--edge);border-radius:var(--r-md)}
+details[open]{padding-bottom:12px}
+summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;font-weight:900;color:var(--ink);list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::before{content:"＋";margin-right:8px;color:var(--dim)}
-details[open] summary::before{content:"－"}
-.rec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
-.rec-grid div{padding:8px;border:1px solid var(--line)}
-.rec-grid b{display:block;font-family:var(--font-mono);font-size:1.15rem}
-.rec-grid span{font-size:.75rem;color:var(--dim)}
-.rec h3{font-size:.9rem;color:var(--dim);margin:12px 0 4px;font-weight:400}
+summary::after{content:"＋";margin-left:auto;flex:none;display:grid;place-items:center;width:26px;height:26px;font-size:.9rem;
+  background:var(--card);border:var(--edge);border-radius:50%}
+details[open] > summary::after{content:"－";background:var(--lemon)}
+.rec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.rec-grid div{padding:8px 10px;background:var(--card);border:var(--edge);border-radius:var(--r-sm)}
+.rec-grid b{display:block;font-size:1.2rem;font-weight:900}
+.rec-grid span{font-size:.75rem;color:var(--ink-2)}
+.rec h3{font-size:.9rem;font-weight:800;color:var(--ink-2);margin:14px 0 4px}
 .rec ol{margin:0;padding:0;list-style:none;font-size:.85rem}
-.rec ol li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dotted var(--line)}
-.rec ol li span:first-child{font-family:var(--font-mono);color:var(--dim)}
-#weightChart{width:100%;height:70px;display:block}
+.rec ol li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:2px dotted var(--line)}
+.rec ol li span:first-child{color:var(--ink-2);white-space:nowrap}
+.rec ol li span:last-child{text-align:right}
+#weightChart{display:block;width:100%;height:76px;background:var(--card);border:var(--edge);border-radius:var(--r-sm)}
+#weightChart .wfill{fill:var(--lemon);opacity:.55}
+#weightChart .wline{fill:none;stroke:var(--ink);stroke-width:2.5}
 
-.field{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.field label{font-size:.9rem;min-width:4em}
-.field input[type=text],.field input[type=password]{flex:1 1 140px;min-width:0;min-height:44px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:3px}
-.radio{display:flex;gap:14px;flex-wrap:wrap}
-.radio label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;min-width:0}
-.radio input{accent-color:var(--lamp);width:20px;height:20px;margin:0}
-.btn{min-height:44px;padding:6px 16px;border:1px solid var(--lamp);background:transparent;border-radius:3px;cursor:pointer}
-.btn.solid{background:var(--lamp);color:var(--night);font-weight:700}
-.btn.quiet{border-color:var(--line);color:var(--dim)}
-.note{font-size:.8rem;color:var(--dim)}
+.field{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.field label{font-size:.9rem;font-weight:700;min-width:4em}
+.field input[type=text],.field input[type=password]{flex:1 1 140px;min-width:0;min-height:44px;padding:6px 12px;
+  background:var(--card);color:var(--ink);border:var(--edge);border-radius:var(--r-sm)}
+.field input::placeholder{color:var(--ink-2)}
+.radio{display:flex;gap:4px 16px;flex-wrap:wrap}
+.radio label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;min-width:0;font-weight:600}
+.radio input{accent-color:var(--lav-ink);width:20px;height:20px;margin:0}
 
-.test{margin-top:18px;padding:12px;border:2px dashed color-mix(in srgb,var(--glass) 55%,transparent);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.test .tag{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.12em;color:var(--glass);border:1px solid var(--glass);padding:1px 6px}
-.test .btn{border-color:var(--glass);color:var(--glass)}
+/* ── 測試用快轉（虛線，明顯唔係正式功能） ── */
+.test{margin-top:18px;padding:10px 12px;border:2px dashed var(--ink-2);border-radius:var(--r-md);display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.test .tag{padding:0 8px;font-size:.72rem;font-weight:900;letter-spacing:.06em;color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
 
 /* ── 對話框 ── */
-.dlg-back{position:fixed;inset:0;background:rgba(8,6,5,.72);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
+.dlg-back{position:fixed;inset:0;background:var(--scrim);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
 .dlg-back.open{display:flex}
 @media (min-width:600px){.dlg-back{align-items:center}}
-.dlg{width:100%;max-width:440px;background:var(--night);border:1px solid var(--line);border-top:4px solid var(--lamp);padding:18px 18px 16px;
-  box-shadow:0 -10px 60px -10px color-mix(in srgb,var(--lamp) 35%,transparent);max-height:calc(100% - 8px);overflow:auto}
-.dlg h3{font-size:1.25rem;margin-bottom:8px}
+.dlg{width:100%;max-width:440px;max-height:calc(100% - 8px);overflow:auto;padding:18px 18px 14px;
+  background:var(--card);color:var(--ink);border:var(--edge);border-bottom-width:6px;border-radius:var(--r-lg)}
+.dlg h3{font-size:1.3rem;font-weight:900;margin-bottom:8px}
 .dlg .body{font-size:.98rem}
 .dlg .body p + p{margin-top:8px}
 .dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-.prog{height:6px;background:var(--line);margin:10px 0;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:var(--glass);transition:width 1.6s linear}
-.mouse-svg{display:block;width:120px;height:90px;margin:4px auto 6px}
+.prog{height:16px;margin:10px 0;background:var(--soft);border:var(--edge);border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--lemon);transition:width 1.6s linear}
+.mouse-svg{display:block;width:120px;height:90px;margin:4px auto 6px;background:var(--sky);border:var(--edge);border-radius:50%}
 
-/* ── SVG 場景 ── */
+/* ── SVG 場景（可愛畫風） ── */
 .lampcone{transition:opacity 1s}
 .heat-off .lampcone{opacity:.12}
 .breathe{animation:breathe 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
@@ -192,62 +246,46 @@ details[open] summary::before{content:"－"}
 .sweat{animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 
-/* ── 返回蛇房 ── */
-[hidden]{display:none!important}
-.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;margin-bottom:10px;
-  border:1px solid var(--lamp);border-radius:3px;color:var(--lamp);text-decoration:none;font-weight:700;
-  background:color-mix(in srgb,var(--lamp) 10%,var(--night))}
-.back:hover{background:color-mix(in srgb,var(--lamp) 20%,var(--night))}
-.back.low{margin:18px 0 0}
-
 /* ── 蛇房 ── */
-.room-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.room-sum{font-size:1rem}
-.room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (min-width:720px){.room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid var(--line);background:var(--panel);
-  border-radius:3px;color:inherit;text-decoration:none;transition:border-color .2s;touch-action:manipulation}
-.card:hover{border-color:color-mix(in srgb,var(--lamp) 60%,transparent)}
-.card.need{box-shadow:inset 0 -3px 0 var(--ember)}
-.card .no{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.12em;color:var(--lamp)}
-.card .cn{font-size:1.15rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
-.card .thumb{display:block;width:100%;height:auto;border:3px solid #2c231c;border-top-width:5px;border-radius:3px 3px 6px 6px;background:#120e0b}
+.room-bar{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;margin-bottom:16px}
+.room-sum{font-size:1.02rem;font-weight:800}
+.room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+@media (min-width:720px){.room-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px}}
+.card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px 8px 10px;background:var(--card);color:var(--ink);text-decoration:none;
+  border:var(--edge);border-bottom-width:5px;border-radius:var(--r-lg);transition:transform .12s ease-out;touch-action:manipulation}
+.card:hover{transform:translateY(-2px)}
+.card:active{transform:translateY(2px)}
+.card.need{background:var(--peach-soft)}
+.card .no{align-self:flex-start;padding:0 8px;font-size:.72rem;font-weight:900;color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
+.card .cn{font-size:1.18rem;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.card .thumb{display:block;width:100%;height:auto;aspect-ratio:1400/788;border:var(--edge);border-radius:var(--r-sm);overflow:hidden;background:var(--box-night)}
 .card .badges{margin:2px 0 0;gap:4px}
-.card .badges li{font-size:.74rem;padding:2px 6px}
-.card .go{font-size:.78rem;color:var(--dim);margin-top:auto}
+.card .badges li{font-size:.72rem;padding:1px 7px}
+.card .go{margin-top:auto;padding-top:2px;font-size:.8rem;font-weight:800;color:var(--lav-ink)}
 
-/* ── ☁️ GitHub 同步 ── */
+/* ── GitHub 同步 ── */
 .gh{margin-top:18px}
-.gh summary{flex-wrap:wrap;gap:4px 10px}
-.gh summary small{font-size:.78rem;color:var(--dim);font-weight:400;overflow-wrap:anywhere;min-width:0}
+.gh summary{flex-wrap:wrap;gap:2px 10px;padding:6px 0}
+.gh summary small{font-size:.78rem;color:var(--ink-2);font-weight:600;overflow-wrap:anywhere;min-width:0;flex:1 1 160px}
 .gh .field label{min-width:5.5em}
-.gh-help{margin:6px 0 4px;padding:10px 12px;border-left:3px solid var(--glass);background:color-mix(in srgb,var(--night) 94%,var(--ink));font-size:.85rem}
+.gh-help{margin:4px 0 6px;padding:10px 12px;font-size:.85rem;background:var(--card);border:2px dashed var(--ink-2);border-radius:var(--r-sm)}
 .gh-help p + p{margin-top:6px}
-.gh-help b{color:var(--glass);font-weight:700}
-.gh-status{margin-top:6px;font-size:.9rem;min-height:1.5em;overflow-wrap:anywhere}
-.gh-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px;padding:10px 12px;
-  border:1px solid color-mix(in srgb,var(--glass) 60%,transparent);border-left:4px solid var(--glass);background:color-mix(in srgb,var(--glass) 9%,var(--night))}
-.gh-banner p{flex:1 1 200px;min-width:0;font-size:.95rem;overflow-wrap:anywhere}
-.gh-banner .btn{border-color:var(--glass);color:var(--glass)}
+.gh-help b{font-weight:900;background:linear-gradient(transparent 58%,var(--lemon) 58%)}
+.gh-status{margin-top:8px;font-size:.9rem;font-weight:700;min-height:1.5em;overflow-wrap:anywhere}
+.gh-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px;padding:10px 12px 8px;
+  background:var(--sky);color:var(--sky-ink);border:var(--edge);border-bottom-width:5px;border-radius:var(--r-md)}
+.gh-banner p{flex:1 1 200px;min-width:0;font-size:.95rem;font-weight:700;overflow-wrap:anywhere}
+.gh-banner .btn{background:var(--card);color:var(--ink)}
 .gh-cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
-.gh-cmp > div{padding:8px;border:1px solid var(--line);min-width:0;font-size:.85rem;overflow-wrap:anywhere}
-.gh-cmp b{display:block;color:var(--lamp)}
-.gh-cmp span{display:block;color:var(--dim);font-size:.78rem}
+.gh-cmp > div{min-width:0;padding:8px 10px;font-size:.85rem;overflow-wrap:anywhere;background:var(--soft);border:var(--edge);border-radius:var(--r-sm)}
+.gh-cmp b{display:block;font-weight:900;color:var(--ink)}
+.gh-cmp span{display:block;color:var(--ink-2);font-size:.78rem}
 .gh-cmp ul{list-style:none;margin:6px 0 0;padding:0}
-.gh-cmp li{padding:2px 0;border-top:1px dotted var(--line)}
-
-/* ── 畫風切換（顯示偏好，全部箱共用） ── */
-.top-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.art-seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
-.art-seg button{min-height:36px;min-width:44px;padding:4px 10px;border:0;background:var(--panel);color:var(--dim);font-size:.82rem;cursor:pointer;touch-action:manipulation}
-.art-seg button + button{border-left:1px solid var(--line)}
-.art-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--lamp) 22%,var(--night));color:var(--ink);font-weight:700}
-.art-seg button:focus-visible{outline-offset:-3px}
-.art-note{margin-top:8px}
+.gh-cmp li{padding:2px 0;border-top:2px dotted var(--line)}
 
 /* ── 寫實畫風：相片飼養箱＋疊加資訊 ──
    座標全部用百分比，對應 real-tank.webp（1400×788）：石洞口約 x 340–480 / y 512–585，木屑地面 y 600–700，水盆 x 1080–1375 / y 555–670 */
-.rs{position:relative;display:block;aspect-ratio:1400/788;overflow:hidden;background:#2a2019;isolation:isolate}
+.rs{position:relative;display:block;aspect-ratio:1400/788;overflow:hidden;background:var(--box-sand);isolation:isolate}
 .rs > *{position:absolute}
 .rs .rbg{inset:0;width:100%;height:100%;display:block;transition:filter 1s}
 .rs.wait img{opacity:0}
@@ -262,6 +300,8 @@ details[open] summary::before{content:"－"}
   clip-path:polygon(3.8% 100.0%, 7.5% 84.2%, 7.8% 68.4%, 8.6% 57.4%, 10.0% 48.0%, 12.0% 39.7%, 14.4% 32.5%, 17.4% 26.2%, 21.0% 20.8%, 25.1% 16.4%, 29.7% 12.9%, 35.0% 10.4%, 41.1% 8.9%, 50.0% 8.4%, 58.9% 8.9%, 65.0% 10.4%, 70.3% 12.9%, 74.9% 16.4%, 79.0% 20.8%, 82.6% 26.2%, 85.6% 32.5%, 88.0% 39.7%, 90.0% 48.0%, 91.4% 57.4%, 92.2% 68.4%, 92.5% 84.2%, 96.2% 100.0%)}
 .rs .rhole img{position:absolute;left:6.25%;bottom:8.4%;width:81.25%;height:auto;display:block;filter:sepia(.22) brightness(.9);
   animation:rbreathe 4.2s ease-in-out infinite;transform-origin:50% 96%}
+/* 黑眼休息：未有專屬圖，用黑眼盤住圖縮細塞喺洞口 */
+.rs .rhole.bk img{left:5.5%;bottom:7.5%;width:87%}
 .rs .rhole::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(to bottom,rgba(20,12,6,.42),rgba(20,12,6,.08) 50%,rgba(20,12,6,0) 75%)}
 .rs.dull .rsnake img{filter:sepia(.08) grayscale(.4) brightness(.9) contrast(.92) drop-shadow(0 3px 4px rgba(70,40,15,.35))}
@@ -277,34 +317,28 @@ details[open] summary::before{content:"－"}
     radial-gradient(35% 28% at 85% 25%,rgba(235,245,248,.65),transparent 70%),linear-gradient(rgba(225,238,242,.28),rgba(225,238,242,.12))}
 .rs .rmist.go{animation:rmist 2.6s ease-out}
 @keyframes rmist{0%{opacity:0;transform:translateY(-5%)}22%{opacity:1}100%{opacity:0;transform:translateY(4%)}}
-/* 疊喺相上面嘅資訊：深色小牌，文字照樣讀得到 */
-.rs .rmeter{top:4%;right:2.5%;z-index:5;margin:0;padding:4px 8px;font-family:var(--font-mono);font-size:.72rem;line-height:1.35;
-  color:#8fc6cb;background:rgba(14,20,20,.82);border:1px solid #4b3f33;border-radius:4px;text-align:right}
-.rs .rmeter b{color:#cfe8ea;font-weight:600}
+/* 疊喺相上面嘅資訊：小貼紙 */
+.rs .rmeter{top:4%;right:2.5%;z-index:5;margin:0;padding:2px 8px;font-size:.7rem;font-weight:700;line-height:1.35;text-align:right;
+  color:var(--ink);background:var(--card);border:var(--edge);border-radius:10px}
+.rs .rmeter b{font-weight:900}
 .rs .rtags{top:4%;left:2.5%;z-index:5;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:46%}
-.rs .rtags li{font-size:.72rem;line-height:1.3;padding:2px 7px;background:rgba(23,18,15,.82);color:var(--ink);border:1px solid rgba(255,173,69,.55);border-radius:3px}
-.rs .rbowl{left:79%;top:60%;z-index:5;margin:0;transform:translateX(-50%);font-size:.72rem;line-height:1.3;padding:2px 7px;white-space:nowrap;
-  background:rgba(23,18,15,.85);color:var(--ember);border:1px solid var(--ember);border-radius:3px}
-.rs .rcoldtxt{left:50%;top:26%;z-index:5;margin:0;transform:translateX(-50%);max-width:86%;text-align:center;font-size:.8rem;line-height:1.35;
-  padding:4px 10px;background:rgba(12,22,40,.82);color:#cfe3f5;border:1px solid #6f8fb3;border-radius:3px}
-.rs .rsweat{z-index:5;width:4.2%;animation:bob 1.4s ease-in-out infinite}
+.rs .rtags li{font-size:.7rem;font-weight:800;line-height:1.3;padding:1px 8px;color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
+.rs .rbowl{left:79%;top:60%;z-index:5;margin:0;transform:translateX(-50%);font-size:.7rem;font-weight:800;line-height:1.3;padding:1px 8px;white-space:nowrap;
+  color:var(--peach-ink);background:var(--peach);border:var(--edge);border-radius:999px}
+.rs .rcoldtxt{left:50%;top:26%;z-index:5;margin:0;transform:translateX(-50%);width:max-content;max-width:86%;text-align:center;font-size:.8rem;font-weight:800;line-height:1.35;
+  padding:3px 12px;color:var(--sky-ink);background:var(--sky);border:var(--edge);border-radius:var(--r-sm)}
+.rs .rsweat{z-index:5;width:3.2%;animation:bob 1.4s ease-in-out infinite}
 .rs .rsweat svg{display:block;width:100%;height:auto}
-.tank.is-real{border-color:#1d1611;background:#1d1611}
-.rscene::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),inset 0 0 38px 6px rgba(12,8,5,.6),inset 0 -16px 30px -12px rgba(12,8,5,.55)}
 /* 蛇房縮圖 */
-.card .rthumb{height:auto}
 .rthumb .rsnake img,.rthumb .rhole img{animation:none}
-.rthumb .rhum{top:5%;right:3%;z-index:5;font-family:var(--font-mono);font-size:.62rem;line-height:1.2;padding:1px 4px;background:rgba(14,20,20,.85);color:#8fc6cb;border-radius:2px}
-.rthumb .rsweat{width:6%}
-.rthumb::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;box-shadow:inset 0 0 14px 2px rgba(12,8,5,.55)}
+.rthumb .rhum{top:5%;right:3%;z-index:5;font-size:.62rem;font-weight:800;line-height:1.2;padding:0 5px;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:999px}
+.rthumb .rsweat{width:5%}
 
 @media (max-width:360px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="lamp-glow" aria-hidden="true"></div>
 <main class="wrap">
   <header class="top">
     <div>
@@ -342,7 +376,7 @@ details[open] summary::before{content:"－"}
       <button class="btn quiet" type="button" id="resetRoomBtn">重新開始（清走全部飼養箱）</button>
     </div>
     <details class="gh" id="ghBox">
-      <summary>☁️ GitHub 同步 <small id="ghSum">手機同電腦共用同一份進度</small></summary>
+      <summary>GitHub 同步 <small id="ghSum">手機同電腦共用同一份進度</small></summary>
       <div class="gh-help">
         <p>呢度可以將成個蛇房嘅進度（全部飼養箱）存一份去你自己嘅<b>私人（Private）</b>GitHub 倉庫，換手機、換電腦都可以接住玩。</p>
         <p>Token 要用 <b>fine-grained token</b>：Repository access 只揀 cloud_ballphy_SC 呢一個倉庫，Permissions 入面 <b>Contents</b> 揀 Read and write。</p>
@@ -363,9 +397,9 @@ details[open] summary::before{content:"－"}
       </div>
       <label class="switch" for="ghAuto"><input type="checkbox" id="ghAuto"> 玩完之後（15 秒）自動上傳</label>
       <div class="field">
-        <button class="btn quiet" type="button" id="ghSave">💾 儲存設定</button>
-        <button class="btn solid" type="button" id="ghUp">⬆️ 上傳</button>
-        <button class="btn" type="button" id="ghDown">⬇️ 還原</button>
+        <button class="btn quiet" type="button" id="ghSave">儲存設定</button>
+        <button class="btn solid" type="button" id="ghUp">上傳</button>
+        <button class="btn" type="button" id="ghDown">還原</button>
       </div>
       <p class="gh-status" id="ghStatus" role="status" aria-live="polite">未設定</p>
     </details>
@@ -375,6 +409,7 @@ details[open] summary::before{content:"－"}
   <div class="layout">
     <section class="tank-col" aria-label="飼養箱">
       <div class="tank">
+        <div class="tank-in">
         <svg id="scene" viewBox="0 0 400 262" role="img" aria-label="飼養箱橫切面：墊材、躲避屋、水盆、攀爬木、溫濕度計同一條白色球蟒">
           <defs>
             <radialGradient id="gLamp" cx="95" cy="-10" r="250" gradientUnits="userSpaceOnUse">
@@ -456,7 +491,7 @@ details[open] summary::before{content:"－"}
           <svg class="rlayer" id="rLayer" viewBox="0 0 1400 788" aria-hidden="true" focusable="false"></svg>
           <span class="rshadow" id="rShadow"></span>
           <span class="rsnake" id="rSnake"><img id="rSnakeImg" src="img/real-coil.webp" width="900" height="573" decoding="async" alt="白色藍眼球蟒盤埋一嚿"></span>
-          <span class="rhole" id="rHole" hidden><img src="img/real-rest.webp" width="900" height="730" decoding="async" alt="白色球蟒縮喺石屋洞口入面休息，探出個頭"></span>
+          <span class="rhole" id="rHole" hidden><img id="rHoleImg" src="img/real-rest.webp" width="900" height="730" decoding="async" alt="白色球蟒縮喺石屋洞口入面休息，探出個頭"></span>
           <span class="rsweat" id="rSweat" hidden><svg viewBox="0 0 12 18" aria-hidden="true" focusable="false"><path d="M6 1 q 6 9 4.5 12.5 q -1.6 3.5 -4.5 3.5 q -2.9 0 -4.5 -3.5 q -1.5 -3.5 4.5 -12.5 z" fill="#8fc6cb" stroke="#e8f6f8" stroke-width="1"/><ellipse cx="4.4" cy="11.5" rx="1.2" ry="2" fill="#fff" opacity=".8"/></svg></span>
           <span class="rcold" aria-hidden="true"></span>
           <span class="rmist" id="rMist" aria-hidden="true"></span>
@@ -464,6 +499,8 @@ details[open] summary::before{content:"－"}
           <ul class="rtags" id="rTags"></ul>
           <p class="rbowl" id="rBowl" hidden></p>
           <p class="rcoldtxt" id="rColdTxt" hidden>加熱熄咗，箱入面凍冰冰</p>
+        </div>
+        <p class="art-wait" id="artWait" hidden>寫實圖載入緊…</p>
         </div>
       </div>
       <p class="note art-note" id="artNote" hidden></p>
@@ -500,12 +537,12 @@ details[open] summary::before{content:"－"}
         </div>
       </section>
 
-      <section class="sec" aria-labelledby="hStat" style="margin-top:22px">
+      <section class="sec panel" aria-labelledby="hStat" style="margin-top:22px">
         <h2 id="hStat">狀態</h2>
         <ul class="meters" id="meters"></ul>
       </section>
 
-      <section class="sec" aria-labelledby="hTips" style="margin-top:22px">
+      <section class="sec panel" aria-labelledby="hTips" style="margin-top:16px">
         <h2 id="hTips">而家可以點做</h2>
         <ul class="tips" id="tips"></ul>
       </section>
@@ -595,10 +632,11 @@ let started = false;
 /* ───────── 畫風（顯示偏好） ─────────
    全部箱共用，存喺獨立嘅 UI_KEY：唔入遊戲存檔（SAVE_KEY），亦唔會隨 GitHub 同步上傳。 */
 const UI_KEY = "cloud-ball-python-ui-v1";
-const REAL_IMGS = ["tank", "coil", "peek", "foggy", "rest"];
-const REAL_SIZE = {tank: [1400, 788], coil: [900, 573], peek: [900, 708], foggy: [900, 654], rest: [900, 730]};
+const REAL_IMGS = ["tank", "coil", "peek", "foggy", "rest", "ball", "coil-black", "peek-black", "foggy-black"];
+const REAL_SIZE = {tank: [1400, 788], coil: [900, 573], peek: [900, 708], foggy: [900, 654], rest: [900, 730],
+  ball: [900, 716], "coil-black": [900, 561], "peek-black": [900, 684], "foggy-black": [900, 590]};
 let ui = readUi();
-let realImgs = "wait"; // wait = 載入緊；ok = 五張圖都載入咗；fail = 有圖載入唔到 → 退回可愛畫風
+let realImgs = "wait"; // wait = 載入緊（先用可愛畫風頂住）；ok = 全部圖都載入咗；fail = 有圖載入唔到 → 退回可愛畫風
 const realKeep = [];
 function readUi(){
   let o = null;
@@ -607,13 +645,27 @@ function readUi(){
 }
 function saveUi(){ try { localStorage.setItem(UI_KEY, JSON.stringify({art: ui.art})); } catch (e) { /* 存唔到就算 */ } }
 function preloadReal(){
-  // 五張圖＋場景入面 <img> 本身寫嘅路徑（佢哋可能喺呢度之前已經載入失敗，所以再試一次）
+  // 開頁即刻預載寫實畫風用到嘅全部圖（背景＋所有蛇圖）＋場景入面 <img> 本身寫嘅路徑
+  // （佢哋可能喺呢度之前已經載入失敗，所以再試一次）。載好之前畫面用可愛畫風頂住，唔會見到黑箱。
   const urls = REAL_IMGS.map(n => "img/real-" + n + ".webp");
   document.querySelectorAll(".rs img").forEach(el => { const u = el.getAttribute("src"); if (u && urls.indexOf(u) < 0) urls.push(u); });
   let left = urls.length;
   urls.forEach(u => {
     const im = new Image();
-    im.onload = () => { left--; if (!left && realImgs === "wait"){ realImgs = "ok"; if (started) render(); } };
+    im.onload = () => {
+      left--;
+      if (left || realImgs !== "wait") return;
+      // 解碼埋先換，避免換畫風嗰一刻閃一下空白
+      // decode 喺某啲情況（例如分頁喺背景）可能好耐都唔完成，所以最多等 1.5 秒就照換
+      Promise.race([
+        Promise.all(realKeep.map(x => x.decode ? x.decode().catch(() => {}) : null)),
+        new Promise(r => setTimeout(r, 1500))
+      ]).then(() => {
+        if (realImgs !== "wait") return;
+        realImgs = "ok"; lastSnakeKey = ""; lastRealKey = "";
+        if (started) render();
+      });
+    };
     im.onerror = () => { if (realImgs !== "fail"){ realImgs = "fail"; lastSnakeKey = ""; if (started) render(); } };
     im.src = u;
     realKeep.push(im);
@@ -626,14 +678,16 @@ function preloadReal(){
     }
   }, true);
 }
-// 呢條蛇而家用唔用寫實畫風（黑眼未有寫實圖、圖載入唔到 → 用可愛）
-function useReal(s){ return ui.art === "real" && realImgs !== "fail" && s.eye !== "black"; }
-function artFallback(s){
+// 揀咗寫實而且冇載入失敗（載緊都計）：用相片比例嘅框
+function wantReal(){ return ui.art === "real" && realImgs !== "fail"; }
+// 呢條蛇而家用唔用寫實畫風（圖未載好 → 先用可愛頂住；圖載入唔到 → 用可愛）
+function useReal(){ return wantReal() && realImgs === "ok"; }
+function artFallback(){
   if (ui.art !== "real") return "";
   if (realImgs === "fail") return "寫實圖載入唔到，暫時用可愛畫風";
-  if (s && s.eye === "black") return "黑眼寫實圖未有，暫時用可愛畫風";
   return "";
 }
+preloadReal(); // 開頁就預載，唔使等遊戲開始
 
 // 暫時將 state 指去某條蛇做嘢，做完還原
 function withSnake(s, fn){ const keep = state; state = s; try { return fn(); } finally { state = keep; } }
@@ -1238,10 +1292,13 @@ function renderScene(){
   $("#poopG").innerHTML = ph;
   $("#skinG").innerHTML = s.shedSkin ?
     '<path d="M196 214 C 214 204, 236 220, 256 212 C 276 204, 286 216, 298 214" stroke="#e9e4da" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55" stroke-dasharray="2 3"/>' : "";
-  const real = useReal(s);
+  const want = wantReal(), real = useReal(s);
   $("#scene").toggleAttribute("hidden", real);
+  $("#scene").setAttribute("preserveAspectRatio", want ? "xMidYMid slice" : "xMidYMid meet");
   $("#realScene").hidden = !real;
   $(".tank").classList.toggle("is-real", real);
+  $(".tank").classList.toggle("frame-real", want);
+  $("#artWait").hidden = !(want && !real);
   const fb = artFallback(s);
   $("#artNote").textContent = fb; $("#artNote").hidden = !fb;
   if (real){ lastSnakeKey = ""; renderReal(); }
@@ -1249,28 +1306,39 @@ function renderScene(){
 }
 
 /* ───────── 寫實畫風 ─────────
-   蛇圖按姿勢揀：平時／回清期 → coil；探頭 → peek；蛻皮前霧眼 → foggy；躲避屋 → rest（縮細擺喺石洞口，用遮罩令身體似喺洞入面）。
+   蛇圖按姿勢揀：平時／回清期 → coil；探頭 → peek；蛻皮前霧眼 → foggy；緊張 → ball（頭收埋，藍眼黑眼共用）；
+   躲避屋 → rest（縮細擺喺石洞口，用遮罩令身體似喺洞入面）。黑眼用 -black 嗰套；黑眼休息圖未有，暫時用 coil-black 塞喺洞口。
    位置用場景百分比：cx = 中心 x，by = 底邊 y，wp = 闊度（以 1400×788 背景計）。 */
 const REAL_POS = {
   coil:  {cx: 60, by: 87, wp: 25.7},
   peek:  {cx: 60, by: 87, wp: 25.7},
-  foggy: {cx: 60, by: 87, wp: 25.7}
+  foggy: {cx: 60, by: 87, wp: 25.7},
+  ball:  {cx: 60, by: 87, wp: 22.1},   // 縮成球比盤住細少少（闊度約 86%）
+  "coil-black":  {cx: 60, by: 87, wp: 25.7},
+  "peek-black":  {cx: 60, by: 87, wp: 25.7},
+  "foggy-black": {cx: 60, by: 87, wp: 25.7}
 };
 const REAL_ALT = {
   coil: "白色藍眼球蟒盤埋一嚿",
   peek: "白色藍眼球蟒身體盤住，抬高個頭探吓",
   foggy: "白色球蟒盤住，兩隻眼灰濛濛，準備蛻皮",
-  tense: "白色球蟒縮成一嚿，有啲緊張"
+  "coil-black": "白色黑眼球蟒盤埋一嚿",
+  "peek-black": "白色黑眼球蟒身體盤住，抬高個頭探吓",
+  "foggy-black": "白色黑眼球蟒盤住，兩隻眼灰濛濛，準備蛻皮",
+  tense: "白色球蟒縮成一個球，個頭收埋喺身體中間，有啲緊張",
+  rest: "白色球蟒縮喺石屋洞口入面休息，探出個頭",
+  restBlack: "白色黑眼球蟒盤埋喺石屋洞口入面休息"
 };
 // 木屑上面固定嘅便便位置（避開蛇、石屋同水盆）
 const REAL_POOP = [[262, 652], [385, 668], [1045, 690], [305, 694]];
 function realPose(s){
-  const p = currentPose();
-  if (p === "hide") return {img: "rest", hole: true};
-  if (p === "ball") return {img: "coil", tense: true, alt: REAL_ALT.tense, pos: REAL_POS.coil, k: 0.84};
-  if (s.phase === "blue") return {img: "foggy", alt: REAL_ALT.foggy, pos: REAL_POS.foggy, k: 1};
-  if (p === "explore") return {img: "peek", alt: REAL_ALT.peek, pos: REAL_POS.peek, k: 1};
-  return {img: "coil", alt: REAL_ALT.coil, pos: REAL_POS.coil, k: 1};
+  const p = currentPose(), bk = s.eye === "black" ? "-black" : "";
+  const pick = (n) => ({img: n, alt: REAL_ALT[n], pos: REAL_POS[n], k: 1});
+  if (p === "hide") return bk ? {img: "coil-black", hole: true, black: true, alt: REAL_ALT.restBlack} : {img: "rest", hole: true, alt: REAL_ALT.rest};
+  if (p === "ball") return Object.assign(pick("ball"), {tense: true, alt: REAL_ALT.tense});
+  if (s.phase === "blue") return pick("foggy" + bk);
+  if (p === "explore") return pick("peek" + bk);
+  return pick("coil" + bk);
 }
 // 回傳蛇、影、汗滴嘅 inline style（百分比）
 function realBox(P){
@@ -1281,7 +1349,7 @@ function realBox(P){
   return {
     snake: "left:" + left.toFixed(2) + "%;width:" + w.toFixed(2) + "%;bottom:" + (100 - P.pos.by).toFixed(2) + "%",
     shadow: "left:" + (P.pos.cx - w * 0.5).toFixed(2) + "%;width:" + w.toFixed(2) + "%;top:" + (P.pos.by - 6.2).toFixed(2) + "%",
-    sweat: "left:" + (left + w * 0.86).toFixed(2) + "%;top:" + (top + hPct * 0.02).toFixed(2) + "%"
+    sweat: "left:" + (left + w * 0.01).toFixed(2) + "%;top:" + (top + hPct * 0.04).toFixed(2) + "%"
   };
 }
 function realPoopSVG(s, big){
@@ -1331,6 +1399,13 @@ function renderReal(){
   if (key !== lastRealKey){
     lastRealKey = key;
     $("#rHole").hidden = !P.hole;
+    $("#rHole").classList.toggle("bk", !!P.black);
+    if (P.hole){
+      const hi = $("#rHoleImg"), hs = REAL_SIZE[P.img];
+      hi.width = hs[0]; hi.height = hs[1];
+      hi.src = "img/real-" + P.img + ".webp";
+      hi.alt = P.alt;
+    }
     $("#rSnake").hidden = !!P.hole;
     $("#rShadow").hidden = !!P.hole;
     $("#rSweat").hidden = !P.tense;
@@ -1354,10 +1429,11 @@ function renderReal(){
 // 蛇房縮圖（寫實）：同一套百分比位置，縮細版
 function thumbReal(){
   const s = state, P = realPose(s);
-  const cls = "thumb rthumb rs" + (realImgs !== "ok" ? " wait" : "") + (s.heaterOn ? "" : " heat-off") + (s.phase === "blue" ? " dull" : "");
+  const cls = "thumb rthumb rs" + (s.heaterOn ? "" : " heat-off") + (s.phase === "blue" ? " dull" : "");
   let snake = "";
   if (P.hole){
-    snake = '<span class="rhole"><img src="img/real-rest.webp" width="900" height="730" alt="" decoding="async"></span>';
+    const hs = REAL_SIZE[P.img];
+    snake = '<span class="rhole' + (P.black ? " bk" : "") + '"><img src="img/real-' + P.img + '.webp" width="' + hs[0] + '" height="' + hs[1] + '" alt="" decoding="async"></span>';
   } else {
     const b = realBox(P), sz = REAL_SIZE[P.img];
     snake = '<span class="rshadow" style="' + b.shadow + '"></span>' +
@@ -1482,7 +1558,7 @@ function thumbSVG(){
     snake = body("M66 76 C 74 66, 60 60, 46 61 C 28 62, 24 78, 40 79 C 54 80, 70 79, 72 72", bulge ? '<ellipse cx="34" cy="73" rx="8" ry="6.5" fill="' + c.body + '" stroke="' + c.out + '"/>' : "") +
       body("M42 70 C 48 66, 56 68, 54 72") + patch + head(60, 66, 1, -8);
   }
-  return '<svg class="thumb" viewBox="0 0 160 100" aria-hidden="true" focusable="false">' +
+  return '<svg class="thumb" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
     '<rect width="160" height="100" fill="#1f1812"/>' + lamp +
     '<path d="M4 82 C 30 64, 50 56, 86 44" stroke="#6e4c2f" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>' +
     '<path d="M0 82 C 40 79, 80 85, 120 81 C 140 79, 150 82, 160 81 L160 100 L0 100 Z" fill="#7a5c3e"/>' +
@@ -1515,7 +1591,6 @@ function renderRoom(){
       '<span class="no">' + t.no + ' 號箱</span>' +
       '<span class="cn">' + esc(s.name) + '</span>' +
       (useReal(s) ? thumbReal() : thumbSVG()) +
-      (s.eye === "black" && ui.art === "real" && realImgs !== "fail" ? '<span class="note">' + artFallback(s) + '</span>' : "") +
       '<span class="note">' + (s.eye === "black" ? "黑眼" : "藍眼") + ' · ' + poseWord() + ' · ' + Math.round(s.weight) + ' 克</span>' +
       '<ul class="badges">' + nf.flags.map(x => '<li class="' + x[0] + '">' + esc(x[1]) + "</li>").join("") + '</ul>' +
       '<span class="go">撳入去照顧 →</span></a>';
@@ -1588,7 +1663,8 @@ function renderTank(){
   if (wl.length > 1){
     const gs = wl.map(x => x.g), mn = Math.min(...gs) - 4, mx = Math.max(...gs) + 4;
     const pts = wl.map((x, i) => (i / (wl.length - 1) * 290 + 5).toFixed(1) + "," + (64 - (x.g - mn) / (mx - mn) * 58).toFixed(1)).join(" ");
-    $("#weightChart").innerHTML = '<polyline points="' + pts + '" fill="none" stroke="#ffad45" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+    $("#weightChart").innerHTML = '<polygon class="wfill" points="5,70 ' + pts + ' 295,70"/>' +
+      '<polyline class="wline" points="' + pts + '" vector-effect="non-scaling-stroke"/>';
   } else $("#weightChart").innerHTML = "";
   // 設定
   if (document.activeElement !== $("#snakeName")) $("#snakeName").value = s.name;
@@ -1691,7 +1767,7 @@ function openNewSnake(){
   inp.focus(); inp.select();
 }
 
-/* ───────── ☁️ GitHub 同步 ─────────
+/* ───────── GitHub 同步 ─────────
    同家計簿一樣：用 fine-grained token 經 GitHub contents API 讀寫私人倉庫入面一個 JSON 檔。
    上傳內容 = { app, format: 1, savedAt, device, save: v2 存檔 }。Token 只存喺 GH_KEY，永遠唔會入存檔或者上傳。
    規則：玩家做咗動作先排程（15 秒防抖）；GitHub 版本唔係上次同步嗰個 → 自動上傳一律唔覆寫，手動要睇差異確認。 */
@@ -1815,7 +1891,7 @@ function markPlayed(){
 
 async function ghUpload(auto){
   const c = ghCfg();
-  if (!ghReady(c)){ if (!auto) ghStatus("先填好上面嘅設定，再撳「💾 儲存設定」"); return false; }
+  if (!ghReady(c)){ if (!auto) ghStatus("先填好上面嘅設定，再撳「儲存設定」"); return false; }
   if (ghBusy){ if (auto && !ghConflict) ghSchedule(); return false; }
   if (auto && ghConflict) return false;
   clearTimeout(ghTimer); ghTimer = null;
@@ -1824,7 +1900,7 @@ async function ghUpload(auto){
     for (let i = 0; i < 2; i++){
       const remote = await ghGet(c);
       if (remote && remote.sha !== c.sha){
-        if (auto){ ghConflict = true; ghStatus("⚠️ GitHub 有較新版本，未有自動覆寫。撳「⬆️ 上傳」或者「⬇️ 還原」睇差異"); return false; }
+        if (auto){ ghConflict = true; ghStatus("⚠️ GitHub 有較新版本，未有自動覆寫。撳「上傳」或者「還原」睇差異"); return false; }
         const ok = await ghAsk("overwrite", remote);
         if (!ok){ ghStatus("已取消，GitHub 上面冇改動"); return false; }
         ghStatus("⬆️ 上傳中…");
@@ -1893,7 +1969,7 @@ function ghAsk(kind, remote){
       cmp.appendChild(ghSide("GitHub", remote.data.save, "儲存時間：" + ghTime(remote.data.savedAt) + "（由" + ghDevWord(remote.data.device) + "上傳）"));
     }
     body.appendChild(cmp);
-    if (kind === "overwrite") p("唔想覆寫就撳「取消」；想用 GitHub 嗰份，就改撳「⬇️ 還原」。", "note");
+    if (kind === "overwrite") p("唔想覆寫就撳「取消」；想用 GitHub 嗰份，就改撳「還原」。", "note");
     else p("還原之前，會將呢部機而家嘅進度另存一份後備喺呢個瀏覽器（只留最近一份）。還原後會按經過嘅時間計返。", "note");
     openDialog(kind === "overwrite" ? "GitHub 有另一個版本" : "從 GitHub 還原？", body, [
       {label: "取消", solid: true, fn: () => res(false)},
@@ -1905,7 +1981,7 @@ function ghAsk(kind, remote){
 
 async function ghRestore(){
   const c = ghCfg();
-  if (!ghReady(c)){ ghStatus("先填好上面嘅設定，再撳「💾 儲存設定」"); const b = $("#ghBox"); if (b) b.open = true; return; }
+  if (!ghReady(c)){ ghStatus("先填好上面嘅設定，再撳「儲存設定」"); const b = $("#ghBox"); if (b) b.open = true; return; }
   if (ghBusy){ ghStatus("同步緊，等一陣再試"); return; }
   ghBusy = true; ghStatus("⬇️ 讀緊 GitHub…");
   try {
@@ -1952,7 +2028,7 @@ async function ghCheck(){
     const remote = await ghGet(c0);
     let c = ghCfg();
     if (!remote){
-      ghStatus(c.sha ? "⚠️ GitHub 上面搵唔到備份檔（俾人刪咗？），下次上傳會重新建立" : ghBaseText(c) + " · GitHub 上面未有備份，可以撳「⬆️ 上傳」");
+      ghStatus(c.sha ? "⚠️ GitHub 上面搵唔到備份檔（俾人刪咗？），下次上傳會重新建立" : ghBaseText(c) + " · GitHub 上面未有備份，可以撳「上傳」");
       resume = !!c.dirty;
       return;
     }
@@ -1969,7 +2045,7 @@ async function ghCheck(){
       ghStatus("GitHub 上面有較新進度，未有自動取代；撳「睇差異再還原」");
       return;
     }
-    ghStatus("⚠️ GitHub 上面嘅進度同呢部機唔同，未有自動覆寫。撳「⬆️ 上傳」或者「⬇️ 還原」睇差異");
+    ghStatus("⚠️ GitHub 上面嘅進度同呢部機唔同，未有自動覆寫。撳「上傳」或者「還原」睇差異");
   } catch (e){
     ghStatus("❌ " + ghErrText(e));
   } finally {
@@ -2036,7 +2112,6 @@ function start(data){
   game = g || freshGame();
   game = normalizeGame(game);
   state = game.tanks[0].snake;
-  preloadReal();
   buildChips();
   bind();
   catchUp();
