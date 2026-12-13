@@ -171,6 +171,12 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--lav-ink);height:32px}
 .bar i.cool{background:var(--sky)}
 .meters .vw{font-size:.8rem;font-weight:700;color:var(--ink-2);text-align:right}
 .meters .vw.low{color:var(--peach-ink);font-weight:900}
+/* 狀態區標題列：收埋／打開（收埋時標題旁顯示一句摘要） */
+.stat-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:6px}
+.panel .stat-head h2{margin-bottom:0}
+.stat-sum{flex:1 1 auto;min-width:0;font-size:.84rem;font-weight:700;color:var(--ink-2)}
+.stat-sum.low{color:var(--peach-ink);font-weight:900}
+.stat-tog{margin-left:auto;margin-bottom:4px;min-width:5.2em;padding:6px 14px}
 
 /* ── 提示 ── */
 .tips{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -185,6 +191,10 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--lav-ink);height:32px}
 .log{list-style:none;margin:0;padding:0}
 .log li{display:flex;gap:10px;min-height:32px;padding:6px 0;font-size:.88rem;border-bottom:2px dotted var(--line)}
 .log time{font-size:.74rem;font-weight:700;color:var(--ink-2);white-space:nowrap;padding-top:2px}
+/* 按遊戲日分組：每日一個小標題，日與日之間一條墨色淡線 */
+.log-grp + .log-grp{margin-top:8px;padding-top:8px;border-top:2px solid var(--line)}
+.log-grp h3{font-size:.95rem;font-weight:900;color:var(--ink);margin:2px 0 2px}
+.log-grp li:last-child{border-bottom:0}
 
 /* ── 摺疊區（成長紀錄、設定、GitHub 同步：安靜啲） ── */
 details{margin-top:14px;padding:2px 14px;background:var(--soft);border:var(--edge);border-radius:var(--r-md)}
@@ -597,8 +607,12 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
       </section>
 
       <section class="sec panel" aria-labelledby="hStat" style="margin-top:22px">
-        <h2 id="hStat">狀態</h2>
-        <ul class="meters" id="meters"></ul>
+        <div class="stat-head">
+          <h2 id="hStat">狀態</h2>
+          <span class="stat-sum" id="statSum" hidden></span>
+          <button type="button" class="btn quiet stat-tog" id="statToggle" aria-expanded="true" aria-controls="statBody">隱藏</button>
+        </div>
+        <div id="statBody"><ul class="meters" id="meters"></ul></div>
       </section>
 
       <section class="sec panel" aria-labelledby="hTips" style="margin-top:16px">
@@ -608,7 +622,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 
       <section class="sec" aria-labelledby="hLog" style="margin-top:22px">
         <h2 id="hLog">飼養日誌</h2>
-        <ul class="log" id="log"></ul>
+        <div id="log"></div>
       </section>
 
       <details class="rec" id="recBox" style="margin-top:18px">
@@ -703,9 +717,10 @@ const realKeep = [];
 function readUi(){
   let o = null;
   try { o = JSON.parse(localStorage.getItem(UI_KEY) || "null"); } catch (e) { o = null; }
-  return {art: o && o.art === "cute" ? "cute" : "real"};
+  // statOpen：狀態區打開定收埋（舊資料冇呢欄就當打開）
+  return {art: o && o.art === "cute" ? "cute" : "real", statOpen: !(o && o.statOpen === false)};
 }
-function saveUi(){ try { localStorage.setItem(UI_KEY, JSON.stringify({art: ui.art})); } catch (e) { /* 存唔到就算 */ } }
+function saveUi(){ try { localStorage.setItem(UI_KEY, JSON.stringify({art: ui.art, statOpen: ui.statOpen})); } catch (e) { /* 存唔到就算 */ } }
 function preloadReal(){
   // 開頁即刻預載寫實畫風用到嘅全部圖（背景＋所有蛇圖）＋場景入面 <img> 本身寫嘅路徑
   // （佢哋可能喺呢度之前已經載入失敗，所以再試一次）。載好之前畫面用可愛畫風頂住，唔會見到黑箱。
@@ -1820,6 +1835,13 @@ function setArt(v){
   lastSnakeKey = ""; lastRealKey = "";
   render();
 }
+function syncStat(){
+  const open = ui.statOpen;
+  $("#statBody").hidden = !open;
+  $("#statSum").hidden = open;
+  $("#statToggle").setAttribute("aria-expanded", open ? "true" : "false");
+  $("#statToggle").textContent = open ? "隱藏" : "顯示";
+}
 function render(){
   syncArt();
   renderClock();
@@ -1975,12 +1997,27 @@ function renderTank(){
   $("#rHum").className = (s.phase !== "normal" ? s.humidity < 70 : (s.humidity < 55 || s.humidity > 70)) ? "bad" : "";
   // 數值
   const M = [["fullness", "飽足"], ["hydration", "水分"], ["clean", "清潔"], ["security", "安心感"], ["bond", "親密度"]];
+  const lowNames = [];
   $("#meters").innerHTML = M.map(([k, n]) => {
     const v = s[k], low = v < 35 && k !== "bond";
+    // 摘要同右邊個字（word()：低過 45 就寫「偏低」「好低」）用同一條線，唔好出現條上寫偏低、摘要寫全部正常；親密度唔計
+    if (v < 45 && k !== "bond") lowNames.push(n);
     return '<li><span class="nm">' + n + '</span><div class="bar" role="meter" aria-label="' + n + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(v) + '"><i class="' + (low ? "low" : k === "hydration" ? "cool" : "") + '" style="width:' + v.toFixed(1) + '%"></i></div><span class="vw' + (low ? " low" : "") + '">' + word(v) + "</span></li>";
   }).join("");
+  $("#statSum").textContent = lowNames.length ? lowNames.join("、") + " 偏低" : "全部正常";
+  $("#statSum").classList.toggle("low", lowNames.length > 0);
+  syncStat();
   $("#tips").innerHTML = tipsList().map(x => '<li class="' + x[0] + '">' + esc(x[1]) + "</li>").join("");
-  $("#log").innerHTML = s.msgs.slice(-6).reverse().map(m => "<li><time>" + fmtDay(m.d) + "</time><span>" + esc(m.t) + "</span></li>").join("");
+  // 日誌按遊戲日分組（次序照舊：最新喺上面）；冇日數嘅舊資料歸入「較早」
+  const groups = [];
+  s.msgs.slice(-6).reverse().forEach(m => {
+    const ok = typeof m.d === "number" && isFinite(m.d), key = ok ? Math.floor(m.d) : "old";
+    let g = groups[groups.length - 1];
+    if (!g || g.key !== key){ g = {key, items: []}; groups.push(g); }
+    g.items.push("<li>" + (ok ? "<time>" + fmtDay(m.d).split(" ")[1] + "</time>" : "") + "<span>" + esc(m.t) + "</span></li>");
+  });
+  $("#log").innerHTML = groups.map((g, i) => '<div class="log-grp"><h3 id="logDay' + i + '">' + (g.key === "old" ? "較早" : "第 " + g.key + " 日") +
+    '</h3><ul class="log" aria-labelledby="logDay' + i + '">' + g.items.join("") + "</ul></div>").join("");
   // 紀錄
   $("#recWeight").textContent = Math.round(s.weight) + "g";
   $("#recShed").textContent = s.shedCount;
@@ -2036,6 +2073,7 @@ function bind(){
   };
   $("#snakeName").onkeydown = (e) => { if (e.key === "Enter"){ e.preventDefault(); $("#saveName").click(); } };
   ["eyeBlue", "eyeBlack"].forEach(id => $("#" + id).onchange = (e) => { if (e.target.checked){ state.eye = e.target.value; lastSnakeKey = ""; commit(); } });
+  $("#statToggle").onclick = () => { ui.statOpen = !ui.statOpen; saveUi(); syncStat(); };
   $("#artBtnReal").onclick = () => setArt("real");
   $("#artBtnCute").onclick = () => setArt("cute");
   ["artReal", "artCute"].forEach(id => $("#" + id).onchange = (e) => { if (e.target.checked) setArt(e.target.value); });
