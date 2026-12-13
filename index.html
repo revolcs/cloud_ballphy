@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>雲養球蟒</title>
-<meta name="claude:search" content="一個手機都玩得順手嘅療癒網頁小遊戲，喺網上「雲養」全身純白、藍眼或黑眼嘅 BEL 白化球蟒，最多 6 個飼養箱，蛇房一格一個箱，一眼睇到邊條肚餓、要清潔、要換水、蛻皮要噴水或者緊張。入箱可以解凍鼠仔餵食、換水、清便便、調溫控器、噴水、泡澡、摸摸上手、量體重，經歷蛻皮週期，每箱有自己嘅成長紀錄同日誌。介面係糖果貼紙風：粉紅底、白色卡、深紫粗框立體按鈕同藥丸標籤；飼養箱可以喺寫實相片風（暖光日光箱，蛇會盤住、探頭、霧眼、縮成球、匿喺石洞口）同夜晚可愛畫風（深色箱配貼紙風 Q 版蛇圖）之間切換。所有箱共用同一個遊戲時鐘（現實 2 小時等於遊戲 1 日），進度存喺本機，亦可以同步去私人 GitHub 倉庫換機接住玩。">
+<meta name="claude:search" content="一個手機都玩得順手嘅療癒網頁小遊戲，喺網上「雲養」全身純白、藍眼或黑眼嘅 BEL 白化球蟒，最多 6 個飼養箱，蛇房一格一個箱，一眼睇到邊條肚餓、要清潔、要換水、蛻皮要噴水或者緊張。入箱可以解凍鼠仔餵食、換水、清便便、調溫控器、噴水、泡澡、摸摸上手、量體重、放攀爬木，經歷蛻皮週期，每箱有自己嘅成長紀錄同日誌。介面係糖果貼紙風（粉紅底、白色卡、深紫粗框立體按鈕）；飼養箱可以喺寫實相片風（暖光日光箱）同可愛貼紙風（粉紫色卡通箱配 Q 版蛇貼紙）之間切換，蛇會盤住、探頭、霧眼、縮成球、匿入躲避屋。進度存喺本機，亦可以同步去私人 GitHub 倉庫換機接住玩。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;600;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -32,6 +32,7 @@
   /* 場景底色（圖未畫好嗰一刻都唔會係白／黑一片） */
   --box-night:#1a1410;   /* 可愛畫風：夜晚深色箱 */
   --box-sand:#e6d1ad;    /* 寫實畫風：暖色木屑 */
+  --box-cute:#f3dcef;    /* 可愛畫風：粉紫貼紙箱 */
   --font-body:"Nunito","Chiron GoRound TC","PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
   --edge:2px solid var(--ink);
   --lift:0 4px 0 var(--ink);   /* 加厚底邊（實色，唔係模糊陰影） */
@@ -103,8 +104,10 @@ a{color:var(--ink)}
 .tank{position:relative;padding:7px;background:var(--card);border:var(--edge);border-bottom-width:6px;border-radius:var(--r-lg)}
 .tank-in{position:relative;overflow:hidden;border-radius:15px;background:var(--box-night);isolation:isolate}
 .tank.is-real .tank-in{background:var(--box-sand)}
+.tank.is-cute .tank-in{background:var(--box-cute)}
 .tank svg{display:block;width:100%;height:auto}
-/* 揀咗寫實：圖未載好之前用可愛箱頂住，但框嘅比例一開始就用相片比例，換圖時唔會跳 */
+/* 圖片場景（寫實／可愛）嘅框：圖未載好之前用 SVG 箱頂住，但框嘅比例一開始就用 1400×788，換圖時唔會跳
+   （frame-real 只係內部 class 名，寫實同可愛都用；兩套圖都載入唔到先用返 SVG 箱本身比例） */
 .tank.frame-real .tank-in{aspect-ratio:1400/788}
 .tank.frame-real #scene{height:100%}
 /* 可愛畫風：冇爬木圖，喺箱左上角貼個小標籤 */
@@ -350,8 +353,29 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
   padding:3px 12px;color:var(--sky-ink);background:var(--sky);border:var(--edge);border-radius:var(--r-sm)}
 .rs .rsweat{z-index:5;width:3.2%;animation:bob 1.4s ease-in-out infinite}
 .rs .rsweat svg{display:block;width:100%;height:auto}
+/* ── 可愛畫風：同一個 .rs 場景，換 cute-tank.webp 背景＋貼紙蛇圖 ──
+   座標對應 cute-tank.webp（1400×788）：圓拱洞口約 x 233–389 / y 463–585，木屑地面 y 473–725，水盆水面 x 1066–1296 / y 528–578，保溫燈罩 x 560–850 / y 155–222 */
+.rs.cute{background:var(--box-cute)}
+.rs.cute .rsnake{animation-name:cbreathe}
+.rs.cute .rsnake img{filter:drop-shadow(0 2px 3px rgba(88,62,120,.22))}
+.rs.cute .rsnake.sway img{animation:csway 6s ease-in-out infinite;transform-origin:50% 100%}
+.rs.cute .rsnake .rtongue{display:none}
+.rs.cute .rshadow{background:radial-gradient(closest-side,rgba(92,74,124,.56),rgba(92,74,124,.3) 55%,rgba(92,74,124,0));filter:blur(2px)}
+.rs.cute .rhole{left:16.143%;top:58.376%;width:12%;height:15.863%;
+  clip-path:polygon(4.2% 100%, 6.5% 80%, 7.5% 63.9%, 10.4% 48.4%, 15% 34.4%, 21.1% 22.3%, 28.6% 12.8%, 37% 6.2%, 46% 2.8%, 55.2% 2.8%, 64.2% 6.2%, 72.6% 12.8%, 80.1% 22.3%, 86.2% 34.4%, 90.8% 48.4%, 93.7% 63.9%, 94.6% 80%, 97% 100%)}
+.rs.cute .rhole img{left:8%;bottom:-8%;width:85%;filter:none;animation-name:cbreathe}
+.rs.cute .rhole::after{background:linear-gradient(to bottom,rgba(74,40,100,.4),rgba(74,40,100,.1) 50%,rgba(74,40,100,0) 78%)}
+.rs.cute.dull .rsnake img{filter:grayscale(.3) brightness(.95) drop-shadow(0 2px 3px rgba(88,62,120,.22))}
+.rs.cute.dull .rhole img{filter:grayscale(.3) brightness(.92)}
+.rs.cute.heat-off .rbg{filter:brightness(.74) saturate(.55)}
+.rs.cute .rcold{background:linear-gradient(to bottom,rgba(70,90,150,.38),rgba(50,60,120,.42))}
+.rs.cute.heat-off .rsnake img,.rs.cute.heat-off .rhole img{filter:brightness(.84) saturate(.6) drop-shadow(0 2px 3px rgba(40,30,70,.3))}
+.rs.cute .rmist{background:radial-gradient(40% 30% at 25% 30%,rgba(236,240,255,.85),transparent 70%),radial-gradient(45% 32% at 62% 45%,rgba(236,240,255,.8),transparent 70%),
+    radial-gradient(35% 28% at 85% 25%,rgba(236,240,255,.75),transparent 70%),linear-gradient(rgba(225,232,255,.35),rgba(225,232,255,.15))}
+.rs.cute .rbowl{left:84.3%;top:56.5%}
+.rs.cute .rcoldtxt{top:31%}
 /* 蛇房縮圖 */
-.rthumb .rsnake,.rthumb .rhole img{animation:none}
+.rthumb .rsnake,.rthumb .rhole img,.rthumb .rsnake img{animation:none}
 .rthumb .rhum{top:5%;right:3%;z-index:5;font-size:.62rem;font-weight:800;line-height:1.2;padding:0 5px;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:999px}
 .rthumb .rsweat{width:5%}
 
@@ -704,33 +728,41 @@ function preloadReal(){
         if (started) render();
       });
     };
-    im.onerror = () => { if (realImgs !== "fail"){ realImgs = "fail"; lastSnakeKey = ""; if (started) render(); } };
+    im.onerror = () => realFail();
     im.src = u;
     realKeep.push(im);
   });
-  // 場景／縮圖入面任何一張寫實圖載入唔到，都即刻退回可愛畫風（唔會出現破圖）
+  // 場景／縮圖入面任何一張圖載入唔到，都即刻退回（唔會出現破圖）：
+  // 可愛圖（img/cute-…）→ 可愛畫風退回 SVG；其他 .rs 入面嘅圖（寫實圖）→ 寫實退回可愛。兩套分開記錄。
   document.addEventListener("error", (e) => {
     const t = e.target;
-    if (t && t.tagName === "IMG" && t.closest && t.closest(".rs") && realImgs !== "fail"){
-      realImgs = "fail"; lastSnakeKey = ""; if (started) render();
-    }
+    if (!t || t.tagName !== "IMG") return;
+    if ((t.getAttribute("src") || "").indexOf("img/cute-") === 0) cuteFail();
+    else if (t.closest && t.closest(".rs")) realFail();
   }, true);
+}
+function realFail(){
+  if (realImgs === "fail") return;
+  realImgs = "fail"; lastSnakeKey = ""; lastRealKey = "";
+  if (started) render();
 }
 // 揀咗寫實而且冇載入失敗（載緊都計）：用相片比例嘅框
 function wantReal(){ return ui.art === "real" && realImgs !== "fail"; }
 // 呢條蛇而家用唔用寫實畫風（圖未載好 → 先用可愛頂住；圖載入唔到 → 用可愛）
 function useReal(){ return wantReal() && realImgs === "ok"; }
 function artFallback(){
-  if (ui.art !== "real") return "";
-  if (realImgs === "fail") return "寫實圖載入唔到，暫時用可愛畫風";
-  return "";
+  const t = [];
+  if (ui.art === "real" && realImgs === "fail") t.push("寫實圖載入唔到，暫時用可愛畫風");
+  if ((ui.art === "cute" || realImgs === "fail") && cuteImgs === "fail") t.push("可愛圖載入唔到，暫時用簡單畫法");
+  return t.join("。");
 }
 preloadReal(); // 開頁就預載，唔使等遊戲開始
 
-/* 可愛畫風嘅貼紙蛇圖：同寫實圖分開記錄（寫實壞咗唔代表可愛壞咗，反之亦然）。
-   wait = 載入緊（先用程式畫嘅 SVG 蛇頂住）；ok = 八張都載好；fail = 有一張載入唔到 → 可愛畫風一直用 SVG 蛇。 */
-const CUTE_IMGS = ["coil", "peek", "foggy", "coil-black", "peek-black", "ball", "shed", "shed-black"];
-const CUTE_SIZE = {coil: [900, 729], peek: [900, 841], foggy: [900, 723], "coil-black": [900, 730],
+/* 可愛畫風嘅圖（cute-tank 背景＋八張貼紙蛇）：同寫實圖分開記錄（寫實壞咗唔代表可愛壞咗，反之亦然）。
+   wait = 載入緊（先用程式畫嘅 SVG 箱＋SVG 蛇頂住）；ok = 九張都載好 → 整個換成圖片場景；
+   fail = 有一張載入唔到 → 可愛畫風整個用返 SVG 箱＋SVG 蛇（唔會圖箱配 SVG 蛇，亦唔會 SVG 箱配破圖）。 */
+const CUTE_IMGS = ["tank", "coil", "peek", "foggy", "coil-black", "peek-black", "ball", "shed", "shed-black"];
+const CUTE_SIZE = {tank: [1400, 788], coil: [900, 729], peek: [900, 841], foggy: [900, 723], "coil-black": [900, 730],
   "peek-black": [900, 840], ball: [900, 756], shed: [900, 724], "shed-black": [900, 720]};
 let cuteImgs = "wait";
 const cuteKeep = [];
@@ -748,7 +780,7 @@ function preloadCute(){
         new Promise(r => setTimeout(r, 1500))
       ]).then(() => {
         if (cuteImgs !== "wait") return;
-        cuteImgs = "ok"; lastSnakeKey = "";
+        cuteImgs = "ok"; lastSnakeKey = ""; lastRealKey = "";
         if (started) render();
       });
     };
@@ -756,15 +788,11 @@ function preloadCute(){
     im.src = cuteSrc(n);
     cuteKeep.push(im);
   });
-  // 場景／縮圖入面嘅貼紙圖（SVG <image class="cimg">）萬一載入唔到，都即刻退回 SVG 蛇
-  document.addEventListener("error", (e) => {
-    const t = e.target;
-    if (t && t.classList && t.classList.contains("cimg")) cuteFail();
-  }, true);
+  // 場景／縮圖入面嘅可愛圖萬一載入唔到：見 preloadReal 入面嗰個共用 error 監聽
 }
 function cuteFail(){
   if (cuteImgs === "fail") return;
-  cuteImgs = "fail"; lastSnakeKey = "";
+  cuteImgs = "fail"; lastSnakeKey = ""; lastRealKey = "";
   if (started) render();
 }
 function useCuteImg(){ return cuteImgs === "ok"; }
@@ -1329,13 +1357,11 @@ function renderSnake(){
   const s = state, pose0 = currentPose(), c = snakeColors();
   const pose = pose0 === "climb" ? "explore" : pose0; // 可愛畫風冇爬木圖：用最接近嘅探頭姿勢，再加標籤
   const bulge = digesting() && s.feedLog.length && s.feedLog[s.feedLog.length - 1].ok;
-  const img = useCuteImg();
-  const key = [pose0, s.phase, s.eye, bulge, s.stuckShed, img].join("|");
+  const key = [pose0, s.phase, s.eye, bulge, s.stuckShed].join("|");
   if (key === lastSnakeKey) return;
   lastSnakeKey = key;
   const g = $("#snakeG");
-  // 貼紙圖八張都載好就用圖；未載好／載入唔到就用下面程式畫嘅 SVG 蛇（最後後備）
-  if (img){ g.innerHTML = cuteSnakeSVG(cutePose(s)); return; }
+  // 呢度係程式畫嘅 SVG 蛇：只會配 SVG 箱出現（可愛圖未載好／載入唔到時嘅後備），唔會同圖片場景混用
   if (pose === "hide"){
     g.innerHTML = '<g transform="translate(314 202) scale(-0.78 0.78)"><g class="breathe">' + headSVG(c, true) + '</g></g>';
     return;
@@ -1411,22 +1437,11 @@ function renderSnake(){
   $("#headPos").innerHTML = '<g transform="' + tf + '">' + headSVG(c, false) + '</g>';
 }
 
-/* ───────── 可愛畫風：貼紙蛇圖 ─────────
-   場景照舊用 SVG（箱、墊材、躲避屋、水盆、攀爬木、燈、溫濕度計），只係將 SVG 蛇換成貼紙圖，疊喺同一個位置。
+/* ───────── 可愛畫風：cute-tank 背景＋貼紙蛇圖 ─────────
+   同寫實畫風共用同一個 .rs 圖片場景（#realScene）同一套疊加資訊，只係換背景、蛇圖同位置參數（見下面 ART）。
    姿勢：平時／回清 → coil；探頭、攀爬木（冇爬木圖，加標籤）→ peek；霧眼 → foggy（藍眼黑眼共用）；
    盤住而有殘皮 → shed；緊張 → 藍眼 ball（圖入面已有汗滴）／黑眼用 coil-black 縮細＋汗滴標記（ball 露出藍眼，唔啱黑眼）；
-   躲避屋 → 盤住圖縮細塞喺洞口，用洞口形狀剪裁，上面加少少陰影。黑眼用 -black 嗰套。
-   位置用 SVG 場景座標（400×262）：cx = 圖中心 x、by = 圖底 y（地面約 y 206–214）、w = 闊度。 */
-const CUTE_POS = {
-  coil:  {cx: 122, by: 218, w: 132},
-  shed:  {cx: 122, by: 218, w: 136},
-  peek:  {cx: 122, by: 218, w: 122},
-  ball:  {cx: 124, by: 218, w: 116},
-  tense: {cx: 124, by: 218, w: 112},  // 黑眼緊張：盤住圖縮細少少
-  hole:  {cx: 322, by: 217, w: 46}
-};
-// 蛇房縮圖（viewBox 160×100）：地面約 y 82，石屋洞口 x 114–136
-const CUTE_THUMB = {k: 0.41, cx: 46, by: 87, hole: {cx: 125, by: 86, w: 21}};
+   躲避屋 → 盤住圖縮細塞喺圓拱洞口，用洞口形狀遮罩，上面加少少陰影。黑眼用 -black 嗰套。 */
 function cutePose(s){
   const p = currentPose(), bk = s.eye === "black" ? "-black" : "";
   if (p === "hide") return {img: "coil" + bk, pos: "hole", hole: true};
@@ -1437,40 +1452,37 @@ function cutePose(s){
   if (s.stuckShed) return {img: "shed" + bk, pos: "shed"};
   return {img: "coil" + bk, pos: "coil"};
 }
-function cuteImageTag(n, cx, by, w){
-  const sz = CUTE_SIZE[n], h = w * sz[1] / sz[0], f = (v) => v.toFixed(1);
-  return '<image class="cimg" href="' + cuteSrc(n) + '" x="' + f(cx - w / 2) + '" y="' + f(by - h) + '" width="' + f(w) + '" height="' + f(h) + '"/>';
+/* 位置用場景百分比（以 1400×788 背景計）：cx = 中心 x，by = 圖底邊 y，wp = 闊度；
+   影：sx／sw／st／sh 同寫實攀爬木一樣嘅意思；swx／swy = 汗滴喺圖入面嘅位置（佔圖闊／高）。
+   木屑中間偏右，蛇放喺石屋同水盆之間。 */
+const CUTE_SHADOW = {sx: 0, sw: 0.84, st: 3.6, sh: 6.4};
+const CUTE_SPOS = {
+  coil:  Object.assign({cx: 54, by: 90, wp: 23.5}, CUTE_SHADOW),
+  shed:  Object.assign({cx: 54, by: 90, wp: 24.2}, CUTE_SHADOW),
+  peek:  Object.assign({cx: 54, by: 90, wp: 21.7}, CUTE_SHADOW),
+  ball:  Object.assign({cx: 54, by: 90, wp: 20.7}, CUTE_SHADOW),
+  tense: Object.assign({cx: 54, by: 90, wp: 19.9, swx: 0.86, swy: 0.02}, CUTE_SHADOW)  // 黑眼緊張：盤住圖縮細少少
+};
+const CUTE_ALT = {
+  coil: "Q 版白色藍眼球蟒貼紙，盤埋一嚿伸住條脷",
+  "coil-black": "Q 版白色黑眼球蟒貼紙，盤埋一嚿伸住條脷",
+  peek: "Q 版白色藍眼球蟒貼紙，抬高個頭探吓",
+  "peek-black": "Q 版白色黑眼球蟒貼紙，抬高個頭探吓",
+  foggy: "Q 版白色球蟒貼紙，兩隻眼灰濛濛，準備蛻皮",
+  ball: "Q 版白色球蟒貼紙縮成一個球，旁邊有滴汗，有啲緊張",
+  tense: "Q 版白色黑眼球蟒貼紙縮埋一嚿，旁邊有滴汗，有啲緊張",
+  shed: "Q 版白色藍眼球蟒貼紙，身上仲黐住少少舊皮",
+  "shed-black": "Q 版白色黑眼球蟒貼紙，身上仲黐住少少舊皮",
+  hole: "Q 版白色球蟒貼紙縮喺圓拱躲避屋洞口入面休息",
+  climb: "Q 版白色球蟒貼紙抬高個頭，喺攀爬木玩緊"
+};
+function cuteScenePose(s){
+  const c = cutePose(s), p = currentPose();
+  return {img: c.img, pos: CUTE_SPOS[c.pos] || CUTE_SPOS.coil, k: 1, hole: !!c.hole, tense: !!c.sweat, sway: !!c.sway,
+    alt: c.hole ? CUTE_ALT.hole : p === "climb" ? CUTE_ALT.climb : c.sweat ? CUTE_ALT.tense : CUTE_ALT[c.img]};
 }
-// 汗滴標記（同 SVG 蛇緊張時嗰滴一樣嘅形狀，放大少少）
-function cuteSweat(x, y, k){
-  return '<g class="sweat"><path transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + k + ')" d="M0 0 q 5 8 0 11 q -5 -3 0 -11 z" fill="#8fc6cb" stroke="#e8f6f8" stroke-width=".6"/></g>';
-}
-function cuteSnakeSVG(P){
-  const q = CUTE_POS[P.pos];
-  if (P.hole){
-    return '<g clip-path="url(#cuteHoleClip)"><g class="cbreathe">' + cuteImageTag(P.img, q.cx, q.by, q.w) + '</g>' +
-      '<path d="M298 214 Q 300 180 322 179 Q 344 181 346 214 Z" fill="url(#gHoleDim)"/></g>';
-  }
-  const sz = CUTE_SIZE[P.img], h = q.w * sz[1] / sz[0];
-  return '<ellipse cx="' + q.cx + '" cy="' + (q.by - 3) + '" rx="' + (q.w * 0.54).toFixed(1) + '" ry="10" fill="url(#gCuteShadow)"/>' +
-    '<g' + (P.sway ? ' class="csway"' : "") + '><g class="cbreathe">' + cuteImageTag(P.img, q.cx, q.by, q.w) + '</g></g>' +
-    (P.sweat ? cuteSweat(q.cx + q.w * 0.4, q.by - h * 0.98, 1.7) : "");
-}
-// 縮圖版（冇動畫；剪裁 id 每格唔同，避免重複）
-function cuteThumbSVG(s, no){
-  const P = cutePose(s), T = CUTE_THUMB;
-  if (P.hole){
-    const id = "thHole-" + no, d = "M114 84 Q 115 66 125 66 Q 135 66 136 84 Z";
-    return '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath>' +
-      '<g clip-path="url(#' + id + ')">' + cuteImageTag(P.img, T.hole.cx, T.hole.by, T.hole.w) +
-      '<path d="' + d + '" fill="#0d0a08" opacity=".25"/></g>';
-  }
-  const q = CUTE_POS[P.pos], w = q.w * T.k, cx = T.cx + (q.cx - 122) * T.k, sz = CUTE_SIZE[P.img], h = w * sz[1] / sz[0];
-  return '<ellipse cx="' + cx.toFixed(1) + '" cy="' + (T.by - 2) + '" rx="' + (w * 0.5).toFixed(1) + '" ry="3.6" fill="#070403" opacity=".16"/>' +
-    '<ellipse cx="' + cx.toFixed(1) + '" cy="' + (T.by - 2) + '" rx="' + (w * 0.36).toFixed(1) + '" ry="2.4" fill="#070403" opacity=".2"/>' +
-    cuteImageTag(P.img, cx, T.by, w) +
-    (P.sweat ? '<path transform="translate(' + (cx + w * 0.4).toFixed(1) + ' ' + (T.by - h * 0.98).toFixed(1) + ') scale(.8)" d="M0 0 q 5 8 0 11 q -5 -3 0 -11 z" fill="#8fc6cb"/>' : "");
-}
+// 木屑上面固定嘅便便位置（避開蛇、圓拱屋同水盆）
+const CUTE_POOP = [[492, 672], [962, 655], [232, 702], [458, 716]];
 
 function renderScene(){
   const s = state;
@@ -1500,19 +1512,21 @@ function renderScene(){
   $("#poopG").innerHTML = ph;
   $("#skinG").innerHTML = s.shedSkin ?
     '<path d="M196 214 C 214 204, 236 220, 256 212 C 276 204, 286 216, 298 214" stroke="#e9e4da" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55" stroke-dasharray="2 3"/>' : "";
-  const want = wantReal(), real = useReal(s);
-  $("#scene").toggleAttribute("hidden", real);
-  $("#scene").setAttribute("preserveAspectRatio", want ? "xMidYMid slice" : "xMidYMid meet");
-  $("#realScene").hidden = !real;
-  $(".tank").classList.toggle("is-real", real);
-  $(".tank").classList.toggle("frame-real", want);
-  $("#artWait").hidden = !(want && !real);
-  $("#cuteClimbTag").hidden = real || !onClimb();
-  $("#cuteShedTag").hidden = real || !s.stuckShed;
-  $("#cuteFedTag").hidden = real || !realFed(s);
+  const want = wantReal(), kit = sceneKit(), frame = photoFrame();
+  $("#scene").toggleAttribute("hidden", !!kit);
+  $("#scene").setAttribute("preserveAspectRatio", frame ? "xMidYMid slice" : "xMidYMid meet");
+  $("#realScene").hidden = !kit;
+  $(".tank").classList.toggle("is-real", kit === ART.real);
+  $(".tank").classList.toggle("is-cute", kit === ART.cute);
+  $(".tank").classList.toggle("frame-real", frame);
+  $("#artWait").hidden = !(want && kit !== ART.real);
+  // SVG 箱左上角嘅小標籤：只喺 SVG 後備畫法用（圖片場景有自己嘅標籤）
+  $("#cuteClimbTag").hidden = !!kit || !onClimb();
+  $("#cuteShedTag").hidden = !!kit || !s.stuckShed;
+  $("#cuteFedTag").hidden = !!kit || !realFed(s);
   const fb = artFallback(s);
   $("#artNote").textContent = fb; $("#artNote").hidden = !fb;
-  if (real){ lastSnakeKey = ""; renderReal(); }
+  if (kit){ lastSnakeKey = ""; renderReal(kit); }
   else renderSnake();
 }
 
@@ -1568,8 +1582,8 @@ function realPose(s){
 // 消化中（同標籤同一個判斷）
 function realFed(s){ return digesting() && s.feedLog.length && s.feedLog[s.feedLog.length - 1].ok; }
 // 回傳蛇、影、汗滴嘅 inline style（百分比）
-function realBox(P){
-  const sz = REAL_SIZE[P.img];
+function realBox(P, kit){
+  const sz = (kit || ART.real).size[P.img];
   const w = P.pos.wp * P.k;
   const hPct = w * 1400 / 788 * sz[1] / sz[0]; // 圖高佔場景高嘅百分比
   const left = P.pos.cx - w / 2, top = P.pos.by - hPct;
@@ -1578,13 +1592,13 @@ function realBox(P){
     shadow: P.pos.sw ?
       "left:" + (P.pos.cx + w * (P.pos.sx - P.pos.sw / 2)).toFixed(2) + "%;width:" + (w * P.pos.sw).toFixed(2) + "%;top:" + (P.pos.by - P.pos.st).toFixed(2) + "%;height:" + P.pos.sh + "%" :
       "left:" + (P.pos.cx - w * 0.5).toFixed(2) + "%;width:" + w.toFixed(2) + "%;top:" + (P.pos.by - 6.2).toFixed(2) + "%",
-    sweat: "left:" + (left + w * 0.01).toFixed(2) + "%;top:" + (top + hPct * 0.04).toFixed(2) + "%"
+    sweat: "left:" + (left + w * (P.pos.swx != null ? P.pos.swx : 0.01)).toFixed(2) + "%;top:" + (top + hPct * (P.pos.swy != null ? P.pos.swy : 0.04)).toFixed(2) + "%"
   };
 }
-function realPoopSVG(s, big){
-  const k = big ? 1.9 : 1;
-  return s.poops.slice(0, REAL_POOP.length).map((p, i) => {
-    const q = REAL_POOP[i];
+function realPoopSVG(s, big, kit){
+  const k = big ? 1.9 : 1, spots = (kit || ART.real).poop;
+  return s.poops.slice(0, spots.length).map((p, i) => {
+    const q = spots[i];
     if (p.t === "regurg"){
       return '<g transform="translate(' + q[0] + ' ' + q[1] + ') scale(' + k + ')"><ellipse rx="30" ry="9" fill="#c9b39a" opacity=".9" stroke="#8c7559" stroke-width="1.5"/><ellipse cx="-6" cy="-3" rx="12" ry="4" fill="#e4d5c2"/></g>';
     }
@@ -1595,12 +1609,12 @@ function realPoopSVG(s, big){
   }).join("");
 }
 // 水盆位置嘅半透明色塊：水少／水污糟
-function realBowlSVG(s){
+function realBowlSVG(s, kit){
   const low = s.water < 30, dirty = s.dirt > 55;
   if (!low && !dirty) return "";
-  const fill = dirty ? "rgba(112,92,40,.58)" : "rgba(200,180,150,.5)";
-  return '<ellipse cx="1228" cy="578" rx="128" ry="17" fill="' + fill + '"/>' +
-    '<ellipse cx="1228" cy="578" rx="138" ry="22" fill="none" stroke="#ef8a6c" stroke-width="5" stroke-dasharray="14 10" opacity=".9"/>';
+  const fill = dirty ? "rgba(112,92,40,.58)" : "rgba(200,180,150,.5)", b = (kit || ART.real).bowl;
+  return '<ellipse cx="' + b[0] + '" cy="' + b[1] + '" rx="' + b[2] + '" ry="' + b[3] + '" fill="' + fill + '"/>' +
+    '<ellipse cx="' + b[0] + '" cy="' + b[1] + '" rx="' + (b[2] + 10) + '" ry="' + (b[3] + 5) + '" fill="none" stroke="#ef8a6c" stroke-width="5" stroke-dasharray="14 10" opacity=".9"/>';
 }
 function realBowlText(s){
   const t = [];
@@ -1617,14 +1631,39 @@ function realTags(s){
   if (s.shedSkin) t.push("有完整蛇皮");
   return t;
 }
+/* 兩種畫風嘅圖片場景共用同一套結構（背景＋蛇圖＋落地影＋疊加資訊），各自只提供：
+   圖嘅路徑同尺寸、姿勢→蛇圖同位置、便便位、水盆位、熄燈遮罩、額外標籤。 */
+// 可愛背景嘅燈係畫死亮住：熄加熱時喺燈罩發光位疊一塊暗色，再將燈光光錐壓暗
+const CUTE_LAMP_OFF = '<defs><radialGradient id="cLampOff" cx=".5" cy=".35" r=".62"><stop offset="0" stop-color="#8a7a9e"/><stop offset=".55" stop-color="#6c5c84"/><stop offset="1" stop-color="#55456c"/></radialGradient>' +
+  '<linearGradient id="cConeOff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c2f5a" stop-opacity=".34"/><stop offset="1" stop-color="#3c2f5a" stop-opacity="0"/></linearGradient></defs>' +
+  '<path d="M572 214 L838 214 L1010 470 L400 470 Z" fill="url(#cConeOff)"/>' +
+  '<path d="M566 196 Q 570 160 600 158 L810 158 Q 840 160 846 196 Q 845 218 706 222 Q 567 218 566 196 Z" fill="url(#cLampOff)"/>' +
+  '<ellipse cx="704" cy="182" rx="40" ry="16" fill="#9d90b0" opacity=".85"/><ellipse cx="692" cy="176" rx="14" ry="5" fill="#c9bfd8" opacity=".7"/>';
+const ART = {
+  real: {name: "real", src: (n) => "img/real-" + n + ".webp", size: REAL_SIZE, pose: realPose, poop: REAL_POOP,
+    bowl: [1228, 578, 128, 17], lampOff: "", tags: (s) => realTags(s),
+    alt: "寫實飼養箱：左邊有個石拱形躲避屋，中間鋪滿淺色木屑，右下角有個白色水盆，頂部有燈，四周有藤蔓同石頭"},
+  cute: {name: "cute", src: cuteSrc, size: CUTE_SIZE, pose: cuteScenePose, poop: CUTE_POOP,
+    bowl: [1181, 553, 118, 27], lampOff: CUTE_LAMP_OFF, tags: (s) => (onClimb() ? ["喺攀爬木玩緊"] : []).concat(realTags(s)),
+    alt: "貼紙風粉紫色飼養箱：頂部有盞保溫燈，左下有個粉白色圓拱躲避屋，中間鋪滿米色木屑，右下有個粉白色水盆，兩邊有藤葉同石頭"}
+};
+// 而家用邊套圖片場景：寫實圖載好 → 寫實；否則（揀可愛、寫實載緊或者載入唔到）可愛圖載好 → 可愛；都唔得 → null（用 SVG 箱＋SVG 蛇）
+function sceneKit(){
+  if (useReal()) return ART.real;
+  return cuteImgs === "ok" ? ART.cute : null;
+}
+// 場景框一開始就用 1400×788：揀咗寫實（未失敗）或者可愛圖未失敗都係；兩套都用唔到先用 SVG 本身比例
+function photoFrame(){ return wantReal() || cuteImgs !== "fail"; }
 let lastRealKey = "";
-function renderReal(){
-  const s = state, P = realPose(s);
+function renderReal(kit){
+  kit = kit || ART.real;
+  const s = state, P = kit.pose(s);
   const sc = $("#realScene");
-  sc.classList.toggle("wait", realImgs !== "ok");
+  sc.classList.toggle("cute", kit === ART.cute);
+  sc.classList.toggle("wait", (kit === ART.cute ? cuteImgs : realImgs) !== "ok");
   sc.classList.toggle("heat-off", !s.heaterOn);
   sc.classList.toggle("dull", s.phase === "blue");
-  const key = [P.img, !!P.hole, !!P.tense, P.tongue || "", !!P.shed, !!P.climb].join("|");
+  const key = [kit.name, P.img, !!P.hole, !!P.tense, P.tongue || "", !!P.shed, !!P.climb, !!P.sway].join("|");
   realTongue = !!P.tongue;
   if (!realTongue) tongueOff();
   if (key !== lastRealKey){
@@ -1635,33 +1674,36 @@ function renderReal(){
       if (ti.getAttribute("src") !== src){ tongueOff(); ti.width = ts[0]; ti.height = ts[1]; ti.src = src; }
     }
     sh.hidden = !P.shed;
+    { const bg = sc.querySelector(".rbg"), u = kit.src("tank");
+      if (bg.getAttribute("src") !== u){ bg.src = u; bg.alt = kit.alt; } }
     $("#rHole").hidden = !P.hole;
     $("#rHole").classList.toggle("bk", !!P.black);
     if (P.hole){
-      const hi = $("#rHoleImg"), hs = REAL_SIZE[P.img];
+      const hi = $("#rHoleImg"), hs = kit.size[P.img];
       hi.width = hs[0]; hi.height = hs[1];
-      hi.src = "img/real-" + P.img + ".webp";
+      hi.src = kit.src(P.img);
       hi.alt = P.alt;
     }
     $("#rSnake").hidden = !!P.hole;
     $("#rSnake").classList.toggle("climb", !!P.climb);
+    $("#rSnake").classList.toggle("sway", !!P.sway);
     $("#rShadow").hidden = !!P.hole;
     $("#rSweat").hidden = !P.tense;
     if (!P.hole){
-      const b = realBox(P), img = $("#rSnakeImg"), sz = REAL_SIZE[P.img];
+      const b = realBox(P, kit), img = $("#rSnakeImg"), sz = kit.size[P.img];
       $("#rSnake").setAttribute("style", b.snake);
       $("#rShadow").setAttribute("style", b.shadow);
       $("#rSweat").setAttribute("style", b.sweat);
       img.width = sz[0]; img.height = sz[1];
-      img.src = "img/real-" + P.img + ".webp";
+      img.src = kit.src(P.img);
       img.alt = P.alt;
     }
   }
   $("#rMeter").innerHTML = "熱區 <b>" + hotTemp().toFixed(0) + "°C</b><br>濕度 <b>" + Math.round(s.humidity) + "%</b><br>冷區 <b>" + coolTemp().toFixed(0) + "°C</b>";
-  $("#rLayer").innerHTML = realBowlSVG(s) + realPoopSVG(s, false);
+  $("#rLayer").innerHTML = (s.heaterOn ? "" : kit.lampOff) + realBowlSVG(s, kit) + realPoopSVG(s, false, kit);
   const bt = realBowlText(s);
   $("#rBowl").textContent = bt; $("#rBowl").hidden = !bt;
-  $("#rTags").innerHTML = realTags(s).map(x => "<li>" + esc(x) + "</li>").join("");
+  $("#rTags").innerHTML = kit.tags(s).map(x => "<li>" + esc(x) + "</li>").join("");
   $("#rColdTxt").hidden = s.heaterOn;
 }
 /* 吐信：每隔 4–9 秒（隨機）吐一次，每次舌頭出現 0.5–0.7 秒，大約三成機會連吐兩下。
@@ -1695,24 +1737,26 @@ function tongueFlick(){
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden){ clearTimeout(tongueT); tongueOff(); } else tongueLoop(); });
 tongueLoop();
-// 蛇房縮圖（寫實）：同一套百分比位置，縮細版
-function thumbReal(){
-  const s = state, P = realPose(s);
-  const cls = "thumb rthumb rs" + (s.heaterOn ? "" : " heat-off") + (s.phase === "blue" ? " dull" : "");
+// 蛇房縮圖（寫實／可愛共用）：同一套百分比位置，縮細版
+function thumbReal(kit){
+  kit = kit || ART.real;
+  const s = state, P = kit.pose(s);
+  const cls = "thumb rthumb rs" + (kit === ART.cute ? " cute" : "") + (s.heaterOn ? "" : " heat-off") + (s.phase === "blue" ? " dull" : "");
   let snake = "";
   if (P.hole){
-    const hs = REAL_SIZE[P.img];
-    snake = '<span class="rhole' + (P.black ? " bk" : "") + '"><img src="img/real-' + P.img + '.webp" width="' + hs[0] + '" height="' + hs[1] + '" alt="" decoding="async"></span>';
+    const hs = kit.size[P.img];
+    snake = '<span class="rhole' + (P.black ? " bk" : "") + '"><img src="' + kit.src(P.img) + '" width="' + hs[0] + '" height="' + hs[1] + '" alt="" decoding="async"></span>';
   } else {
-    const b = realBox(P), sz = REAL_SIZE[P.img];
+    const b = realBox(P, kit), sz = kit.size[P.img];
     snake = '<span class="rshadow" style="' + b.shadow + '"></span>' +
-      '<span class="rsnake' + (P.climb ? " climb" : "") + '" style="' + b.snake + '"><img src="img/real-' + P.img + '.webp" width="' + sz[0] + '" height="' + sz[1] + '" alt="" decoding="async">' +
+      '<span class="rsnake' + (P.climb ? " climb" : "") + '" style="' + b.snake + '"><img src="' + kit.src(P.img) + '" width="' + sz[0] + '" height="' + sz[1] + '" alt="" decoding="async">' +
         (P.shed ? '<img class="rshed" src="img/real-shed-overlay.webp" width="900" height="573" alt="" decoding="async">' : "") + '</span>' +
       (P.tense ? '<span class="rsweat" style="' + b.sweat + '">' + $("#rSweat").innerHTML + '</span>' : "");
   }
   return '<span class="' + cls + '" aria-hidden="true">' +
-    '<img class="rbg" src="img/real-tank.webp" width="1400" height="788" alt="" decoding="async">' +
-    '<svg class="rlayer" viewBox="0 0 1400 788" focusable="false">' + realBowlSVG(s) + realPoopSVG(s, true) + '</svg>' +
+    '<img class="rbg" src="' + kit.src("tank") + '" width="1400" height="788" alt="" decoding="async">' +
+    '<svg class="rlayer" viewBox="0 0 1400 788" focusable="false">' + (s.heaterOn ? "" : kit.lampOff.replace(/id="c(LampOff|ConeOff)"/g, 'id="c$1-t' + curThumbNo + '"').replace(/url\(#c(LampOff|ConeOff)\)/g, 'url(#c$1-t' + curThumbNo + ')')) +
+      realBowlSVG(s, kit) + realPoopSVG(s, true, kit) + '</svg>' +
     snake + '<span class="rcold"></span>' +
     '<span class="rhum">' + Math.round(s.humidity) + '%</span></span>';
 }
@@ -1804,6 +1848,14 @@ function needFlags(){
   return {need, flags: f};
 }
 
+// 每格縮圖：同照顧畫面用同一套規則揀圖片場景／SVG 後備
+let curThumbNo = 0;
+function thumbFor(no){
+  const kit = sceneKit();
+  if (!kit) return thumbSVG(no);
+  curThumbNo = no;
+  return thumbReal(kit);
+}
 function thumbSVG(no){
   const s = state, c = snakeColors(), pose = currentPose() === "climb" ? "explore" : currentPose();
   const lamp = s.heaterOn ? '<path d="M16 3 L56 3 L112 82 L-40 82 Z" fill="#ffad45" opacity="' + (0.1 + (s.heatTarget - 28) * 0.012).toFixed(3) + '"/>' : "";
@@ -1822,9 +1874,8 @@ function thumbSVG(no){
   const bulge = digesting() && s.feedLog.length && s.feedLog[s.feedLog.length - 1].ok;
   const patch = s.stuckShed ? '<g fill="#b8b0a4" opacity=".8"><ellipse cx="38" cy="74" rx="4" ry="2.4"/><ellipse cx="62" cy="66" rx="3.4" ry="2"/></g>' : "";
   let snake = "";
-  // 貼紙圖載好就用縮細版；未載好／載入唔到照舊用程式畫嘅縮圖蛇
-  if (useCuteImg()) snake = cuteThumbSVG(s, no);
-  else if (pose === "hide"){
+  // 程式畫嘅縮圖（SVG 箱＋SVG 蛇）：只喺圖片場景用唔到時做後備
+  if (pose === "hide"){
     snake = '<g transform="translate(123 79) scale(.8)">' + head(0, 0, -1) + '</g>';
   } else if (pose === "ball"){
     snake = body("M50 78 C 34 78, 34 58, 50 58 C 64 58, 66 76, 52 77 C 42 77, 42 66, 50 66") + patch +
@@ -1867,13 +1918,13 @@ function renderRoom(){
     return '<a class="card' + (nf.need ? " need" : "") + '" id="card-' + t.no + '" href="#tank-' + t.no + '">' +
       '<span class="no">' + t.no + ' 號箱</span>' +
       '<span class="cn">' + esc(s.name) + '</span>' +
-      (useReal(s) ? thumbReal() : thumbSVG(t.no)) +
+      thumbFor(t.no) +
       '<span class="note">' + (s.eye === "black" ? "黑眼" : "藍眼") + ' · ' + poseWord() + ' · ' + Math.round(s.weight) + ' 克</span>' +
       '<ul class="badges">' + nf.flags.map(x => '<li class="' + x[0] + '">' + esc(x[1]) + "</li>").join("") + '</ul>' +
       '<span class="go">撳入去照顧 →</span></a>';
   })).join("");
   $("#roomGrid").innerHTML = html;
-  { const fb = realImgs === "fail" ? artFallback(null) : ""; $("#roomArtNote").textContent = fb; $("#roomArtNote").hidden = !fb; }
+  { const fb = artFallback(null); $("#roomArtNote").textContent = fb; $("#roomArtNote").hidden = !fb; }
   const n = game.tanks.length;
   $("#roomSum").textContent = "共 " + n + " / " + MAX_TANKS + " 個飼養箱" + (needN ? "，有 " + needN + " 個要照顧。" : "，全部狀態良好。");
   const full = n >= MAX_TANKS;
