@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>雲養球蟒</title>
-<meta name="claude:search" content="一個手機都玩得順手的療癒網頁小遊戲，喺網上「雲養」全身純白、藍眼或黑眼嘅 BEL 白化球蟒，最多 6 個飼養箱。蛇房一格一個箱，一眼睇到邊條肚餓、要清潔、要換水、蛻皮要噴水或者緊張；迎接新蛇免費，冇買賣。入箱可以解凍鼠仔餵食、換水、清便便、調溫控器、噴水、泡澡、摸摸上手、量體重，經歷蛻皮週期，每箱有自己嘅成長紀錄同日誌。所有箱共用同一個遊戲時鐘，現實 2 小時等於遊戲 1 日。">
+<meta name="claude:search" content="一個手機都玩得順手的療癒網頁小遊戲，喺網上「雲養」全身純白、藍眼或黑眼嘅 BEL 白化球蟒，最多 6 個飼養箱。蛇房一格一個箱，一眼睇到邊條肚餓、要清潔、要換水、蛻皮要噴水或者緊張；迎接新蛇免費，冇買賣。入箱可以解凍鼠仔餵食、換水、清便便、調溫控器、噴水、泡澡、摸摸上手、量體重，經歷蛻皮週期，每箱有自己嘅成長紀錄同日誌。所有箱共用同一個遊戲時鐘（現實 2 小時等於遊戲 1 日），進度存喺本機，亦可以揀同步去自己嘅私人 GitHub 倉庫，喺手機同電腦之間換機接住玩。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -146,7 +146,7 @@ details[open] summary::before{content:"－"}
 
 .field{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .field label{font-size:.9rem;min-width:4em}
-.field input[type=text]{flex:1 1 140px;min-width:0;min-height:44px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:3px}
+.field input[type=text],.field input[type=password]{flex:1 1 140px;min-width:0;min-height:44px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:3px}
 .radio{display:flex;gap:14px;flex-wrap:wrap}
 .radio label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;min-width:0}
 .radio input{accent-color:var(--lamp);width:20px;height:20px;margin:0}
@@ -216,6 +216,26 @@ details[open] summary::before{content:"－"}
 .card .badges li{font-size:.74rem;padding:2px 6px}
 .card .go{font-size:.78rem;color:var(--dim);margin-top:auto}
 
+/* ── ☁️ GitHub 同步 ── */
+.gh{margin-top:18px}
+.gh summary{flex-wrap:wrap;gap:4px 10px}
+.gh summary small{font-size:.78rem;color:var(--dim);font-weight:400;overflow-wrap:anywhere;min-width:0}
+.gh .field label{min-width:5.5em}
+.gh-help{margin:6px 0 4px;padding:10px 12px;border-left:3px solid var(--glass);background:color-mix(in srgb,var(--night) 94%,var(--ink));font-size:.85rem}
+.gh-help p + p{margin-top:6px}
+.gh-help b{color:var(--glass);font-weight:700}
+.gh-status{margin-top:6px;font-size:.9rem;min-height:1.5em;overflow-wrap:anywhere}
+.gh-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px;padding:10px 12px;
+  border:1px solid color-mix(in srgb,var(--glass) 60%,transparent);border-left:4px solid var(--glass);background:color-mix(in srgb,var(--glass) 9%,var(--night))}
+.gh-banner p{flex:1 1 200px;min-width:0;font-size:.95rem;overflow-wrap:anywhere}
+.gh-banner .btn{border-color:var(--glass);color:var(--glass)}
+.gh-cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.gh-cmp > div{padding:8px;border:1px solid var(--line);min-width:0;font-size:.85rem;overflow-wrap:anywhere}
+.gh-cmp b{display:block;color:var(--lamp)}
+.gh-cmp span{display:block;color:var(--dim);font-size:.78rem}
+.gh-cmp ul{list-style:none;margin:6px 0 0;padding:0}
+.gh-cmp li{padding:2px 0;border-top:1px dotted var(--line)}
+
 @media (max-width:360px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -233,6 +253,10 @@ details[open] summary::before{content:"－"}
   </header>
 
   <section id="viewRoom" aria-labelledby="nameTitle">
+    <div class="gh-banner" id="ghBanner" role="status" hidden>
+      <p id="ghBannerTxt"></p>
+      <button class="btn" type="button" id="ghBannerBtn">睇差異再還原</button>
+    </div>
     <div class="room-bar">
       <p class="room-sum" id="roomSum" aria-live="polite"></p>
       <button class="btn solid" type="button" id="newSnakeBtn">迎接新蛇</button>
@@ -247,6 +271,34 @@ details[open] summary::before{content:"－"}
     <div class="field" style="margin-top:14px">
       <button class="btn quiet" type="button" id="resetRoomBtn">重新開始（清走全部飼養箱）</button>
     </div>
+    <details class="gh" id="ghBox">
+      <summary>☁️ GitHub 同步 <small id="ghSum">手機同電腦共用同一份進度</small></summary>
+      <div class="gh-help">
+        <p>呢度可以將成個蛇房嘅進度（全部飼養箱）存一份去你自己嘅<b>私人（Private）</b>GitHub 倉庫，換手機、換電腦都可以接住玩。</p>
+        <p>Token 要用 <b>fine-grained token</b>：Repository access 只揀 cloud_ballphy_SC 呢一個倉庫，Permissions 入面 <b>Contents</b> 揀 Read and write。</p>
+        <p>Token 只存喺呢部機嘅瀏覽器，唔會放入遊戲存檔、唔會上傳。每部手機／電腦都要各自填一次。</p>
+        <p>提醒：兩部機唔好同時玩。玩完等狀態變成「✅ 已上傳」先換機；另一部機打開時會提你有較新進度，撳「睇差異再還原」就得。</p>
+      </div>
+      <div class="field">
+        <label for="ghRepo">倉庫</label>
+        <input type="text" id="ghRepo" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="用戶名/倉庫名">
+      </div>
+      <div class="field">
+        <label for="ghPath">檔案路徑</label>
+        <input type="text" id="ghPath" autocomplete="off" spellcheck="false" autocapitalize="off">
+      </div>
+      <div class="field">
+        <label for="ghToken">Token<span class="note">（只存喺呢部機）</span></label>
+        <input type="password" id="ghToken" autocomplete="off" spellcheck="false" autocapitalize="off">
+      </div>
+      <label class="switch" for="ghAuto"><input type="checkbox" id="ghAuto"> 玩完之後（15 秒）自動上傳</label>
+      <div class="field">
+        <button class="btn quiet" type="button" id="ghSave">💾 儲存設定</button>
+        <button class="btn solid" type="button" id="ghUp">⬆️ 上傳</button>
+        <button class="btn" type="button" id="ghDown">⬇️ 還原</button>
+      </div>
+      <p class="gh-status" id="ghStatus" role="status" aria-live="polite">未設定</p>
+    </details>
   </section>
 
   <div id="viewTank" hidden>
@@ -867,8 +919,10 @@ function feedResult(){
 
 /* ───────── 對話框 ───────── */
 let lastFocus = null;
+let dlgCancel = null; // 對話框俾 Esc／撳背景／換頁關咗時要做嘅嘢（同步對話框用嚟當「取消」）
 function esc(t){ return String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function openDialog(title, body, actions){
+  { const prev = dlgCancel; dlgCancel = null; if (prev) prev(); }
   lastFocus = document.activeElement;
   $("#dlgTitle").textContent = title;
   const b = $("#dlgBody"); b.innerHTML = "";
@@ -879,7 +933,7 @@ function openDialog(title, body, actions){
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "btn" + (x.solid ? " solid" : "");
     btn.textContent = x.label; if (x.id) btn.id = x.id;
-    btn.onclick = () => { if (!x.keep) closeDialog(); if (x.fn) x.fn(btn); };
+    btn.onclick = () => { if (x.fn) dlgCancel = null; if (!x.keep) closeDialog(); if (x.fn) x.fn(btn); };
     a.appendChild(btn);
     if (x.solid && !first) first = btn;
   });
@@ -889,6 +943,7 @@ function openDialog(title, body, actions){
 function closeDialog(){
   $("#dlgBack").classList.remove("open");
   if (lastFocus && lastFocus.focus) lastFocus.focus();
+  const c = dlgCancel; dlgCancel = null; if (c) c();
 }
 
 /* ───────── 畫蛇 ───────── */
@@ -1258,7 +1313,8 @@ function renderTank(){
   $("#eyeBlack").checked = s.eye === "black";
 }
 
-function commit(){ save(); render(); }
+// 玩家做咗動作先用 commit（會排程自動上傳）；時間結算只用 save()+render()
+function commit(){ save(); render(); markPlayed(); }
 
 function buildChips(){
   let h = "", seed = 7;
@@ -1298,7 +1354,8 @@ function bind(){
   $("#newSnakeBtn").onclick = openNewSnake;
   $("#dlgBack").addEventListener("click", (e) => { if (e.target === $("#dlgBack")) closeDialog(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#dlgBack").classList.contains("open")) closeDialog(); });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden){ catchUp(); commit(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden){ catchUp(); save(); render(); } else ghFlush(); });
+  window.addEventListener("pagehide", () => ghFlush());
   window.addEventListener("hashchange", () => route(true));
 }
 
@@ -1308,7 +1365,7 @@ function openReset(){
     "<p>之後會由頭開始，得返 1 號箱一條叫「小雪」嘅藍眼 BEL。</p>", [
     {label: "唔好住", solid: true},
     {label: "確定清走全部，重新開始", fn: () => {
-      game = freshGame(); lastSnakeKey = ""; save();
+      game = freshGame(); lastSnakeKey = ""; save(); markPlayed();
       if (location.hash === "#room") route(false); else location.hash = "#room";
     }}
   ]);
@@ -1348,6 +1405,321 @@ function openNewSnake(){
   inp.focus(); inp.select();
 }
 
+/* ───────── ☁️ GitHub 同步 ─────────
+   同家計簿一樣：用 fine-grained token 經 GitHub contents API 讀寫私人倉庫入面一個 JSON 檔。
+   上傳內容 = { app, format: 1, savedAt, device, save: v2 存檔 }。Token 只存喺 GH_KEY，永遠唔會入存檔或者上傳。
+   規則：玩家做咗動作先排程（15 秒防抖）；GitHub 版本唔係上次同步嗰個 → 自動上傳一律唔覆寫，手動要睇差異確認。 */
+const GH_KEY = "cloud-ball-python-gh-v1";
+const BEFORE_KEY = "cloud-ball-python-save-v2-before-restore";
+const GH_APP = "cloud-ball-python";
+const GH_DEF_REPO = "revolcs/cloud_ballphy_SC", GH_DEF_PATH = "save.json";
+let ghTimer = null;      // 15 秒防抖
+let ghBusy = false;      // 同步緊（包括等緊玩家喺對話框揀）
+let ghConflict = false;  // GitHub 有另一個版本：暫停自動上傳，等玩家揀
+
+function ghCfg(){ try { const o = JSON.parse(localStorage.getItem(GH_KEY) || "null"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
+function ghSet(c){ try { localStorage.setItem(GH_KEY, JSON.stringify(c)); } catch (e) { /* 存唔到就算 */ } }
+function ghPatch(p){ const c = Object.assign(ghCfg(), p); ghSet(c); return c; }
+function ghReady(c){ return !!(c && c.repo && c.path && c.token); }
+// 中文要先變 UTF-8 bytes 先 base64（唔可以直接 btoa 中文）
+function b64enc(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function b64dec(b64){
+  const bin = atob(String(b64 || "").replace(/\s/g, ""));
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(u);
+}
+function ghURL(c){ return "https://api.github.com/repos/" + c.repo.split("/").map(encodeURIComponent).join("/") + "/contents/" + c.path.split("/").map(encodeURIComponent).join("/"); }
+function ghHead(c){ return {Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}; }
+function ghDevice(){ return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ? "手機" : "電腦"; }
+function ghDevWord(d){ return d === "手機" || d === "電腦" ? d : "另一部機"; }
+// Claude 對話內嘅預覽頁會擋晒對外連線
+function ghInPreview(){ if (window.claude) return true; try { return window.self !== window.top; } catch (e) { return true; } }
+function ghTime(t){
+  const d = new Date(t);
+  if (isNaN(d.getTime())) return "未知時間";
+  const p = n => String(n).padStart(2, "0"), hm = p(d.getHours()) + ":" + p(d.getMinutes());
+  return d.toDateString() === new Date().toDateString() ? "今日 " + hm : (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hm;
+}
+function ghFail(kind, status){ const e = new Error(kind); e.kind = kind; e.status = status || 0; return e; }
+function ghErrText(e, restoring){
+  if (e && e.kind === "net") return ghInPreview() ? "呢個頁面連唔到 GitHub（預覽頁用唔到同步，請喺 GitHub Pages 版使用）" : "連唔到 GitHub，睇吓網絡，遲啲再試";
+  const st = e && e.status;
+  if (st === 401 || st === 403) return "Token 唔啱、過期，或者冇寫入權限";
+  if (st === 404) return restoring ? "GitHub 上面未有備份檔（或者倉庫名打錯），先喺另一部機上傳一次" : "搵唔到倉庫或者檔案路徑（打錯字？）";
+  if (st === 409) return "GitHub 有較新版本，未有自動覆寫";
+  if (st === 422) return "GitHub 拒絕咗，請稍後再試";
+  if (e && e.kind === "format") return "GitHub 回覆嘅內容讀唔到，請稍後再試";
+  return "GitHub 錯誤 " + (st || "");
+}
+function ghStatus(t){
+  const el = $("#ghStatus"); if (el) el.textContent = t;
+  const sm = $("#ghSum"); if (sm) sm.textContent = t;
+}
+function ghBaseText(c){
+  if (!ghReady(c)) return "未設定";
+  if (c.dirty && !c.auto) return "已設定 · 有改動未上傳" + (c.last ? "（上次上傳 " + ghTime(c.last) + "）" : "");
+  return c.last ? "已設定 · 上次上傳 " + ghTime(c.last) : "已設定，未上傳過";
+}
+function ghShowBase(){ ghStatus(ghBaseText(ghCfg())); }
+
+async function ghFetch(url, opt){
+  const ctl = !opt.keepalive && typeof AbortController !== "undefined" ? new AbortController() : null;
+  const tm = ctl ? setTimeout(() => ctl.abort(), 20000) : null;
+  try { return await fetch(url, Object.assign({cache: "no-store"}, opt, ctl ? {signal: ctl.signal} : {})); }
+  catch (e) { throw ghFail("net"); }
+  finally { if (tm) clearTimeout(tm); }
+}
+// 檢查 GitHub 上面嗰份係咪雲養球蟒存檔；回傳原因，冇問題就回傳 ""
+function ghBad(d){
+  if (!d || typeof d !== "object") return "唔係雲養球蟒嘅存檔";
+  if (d.app !== GH_APP) return "唔係雲養球蟒嘅存檔";
+  if (d.format !== 1) return "存檔格式版本唔啱";
+  if (!isV2(d.save) || !d.save.tanks.some(t => t && t.snake && typeof t.snake === "object" && typeof t.snake.day === "number")) return "入面冇有效嘅飼養箱";
+  return "";
+}
+// 讀 GitHub 上面嗰份：冇檔案回傳 null
+async function ghGet(c){
+  const r = await ghFetch(ghURL(c), {headers: ghHead(c)});
+  if (r.status === 404) return null;
+  if (!r.ok) throw ghFail("http", r.status);
+  let j; try { j = await r.json(); } catch (e) { throw ghFail("format"); }
+  let data = null;
+  try { data = JSON.parse(b64dec(j && j.content)); } catch (e) { data = null; }
+  return {sha: j && j.sha, data, bad: ghBad(data)};
+}
+function ghBody(sha){
+  const wrap = {app: GH_APP, format: 1, savedAt: new Date().toISOString(), device: ghDevice(), save: JSON.parse(JSON.stringify(game))};
+  const body = {message: "雲養球蟒進度 " + wrap.savedAt.slice(0, 16).replace("T", " ") + "（" + wrap.device + "）", content: b64enc(JSON.stringify(wrap))};
+  if (sha) body.sha = sha;
+  return {wrap, txt: JSON.stringify(body)};
+}
+async function ghPut(c, b, keepalive){
+  // 萬一頁面喺上傳途中關咗，下次打開認得返係自己上傳嗰份（記最近 3 次）
+  { const pend = Array.isArray(ghCfg().pending) ? ghCfg().pending : []; ghPatch({pending: pend.concat(b.wrap.savedAt).slice(-3)}); }
+  const r = await ghFetch(ghURL(c), {method: "PUT", keepalive: !!keepalive, headers: Object.assign(ghHead(c), {"Content-Type": "application/json"}), body: b.txt});
+  if (!r.ok) throw ghFail("http", r.status);
+  let sha = null;
+  try { const j = await r.json(); sha = j && j.content && j.content.sha; } catch (e) { sha = null; }
+  const cc = ghCfg();
+  if (cc.repo !== c.repo || cc.path !== c.path || !sha) return;
+  const at = Date.parse(b.wrap.savedAt);
+  ghPatch({sha, last: b.wrap.savedAt, pending: undefined, dirty: (cc.played || 0) > at});
+  ghConflict = false; ghBanner(null);
+}
+
+function ghSchedule(){
+  const c = ghCfg();
+  if (!ghReady(c) || !c.auto){ clearTimeout(ghTimer); ghTimer = null; ghShowBase(); return; }
+  clearTimeout(ghTimer);
+  ghTimer = setTimeout(() => { ghTimer = null; ghUpload(true); }, 15000);
+  ghStatus("⏳ 15 秒後自動上傳…");
+}
+// 玩家做咗動作：記低時間，有改動未上傳
+function markPlayed(){
+  ghPatch({played: Date.now(), dirty: true});
+  if (ghConflict) return; // GitHub 有另一個版本，等玩家自己揀，唔自動上傳
+  ghSchedule();
+}
+
+async function ghUpload(auto){
+  const c = ghCfg();
+  if (!ghReady(c)){ if (!auto) ghStatus("先填好上面嘅設定，再撳「💾 儲存設定」"); return false; }
+  if (ghBusy){ if (auto && !ghConflict) ghSchedule(); return false; }
+  if (auto && ghConflict) return false;
+  clearTimeout(ghTimer); ghTimer = null;
+  ghBusy = true; ghStatus("⬆️ 上傳中…");
+  try {
+    for (let i = 0; i < 2; i++){
+      const remote = await ghGet(c);
+      if (remote && remote.sha !== c.sha){
+        if (auto){ ghConflict = true; ghStatus("⚠️ GitHub 有較新版本，未有自動覆寫。撳「⬆️ 上傳」或者「⬇️ 還原」睇差異"); return false; }
+        const ok = await ghAsk("overwrite", remote);
+        if (!ok){ ghStatus("已取消，GitHub 上面冇改動"); return false; }
+        ghStatus("⬆️ 上傳中…");
+      }
+      try { await ghPut(c, ghBody(remote ? remote.sha : null), false); }
+      catch (e){ if (e.status === 409 && !auto && i === 0) continue; throw e; } // 啱啱有另一部機上傳：再睇一次差異
+      ghStatus("✅ 已上傳 " + ghTime(Date.now()));
+      return true;
+    }
+    return false;
+  } catch (e){
+    if (e.status === 409) ghConflict = true;
+    ghStatus((e.status === 409 ? "⚠️ " : "❌ ") + ghErrText(e));
+    return false;
+  } finally { ghBusy = false; }
+}
+
+// 頁面收埋或者關閉：有未上傳嘅改動就盡量補傳一次（用上次記住嘅 sha，GitHub 有新版本會回 409，唔會覆寫）
+function ghFlush(){
+  const c = ghCfg();
+  if (!ghReady(c) || !c.auto || !c.dirty || ghBusy || ghConflict) return;
+  clearTimeout(ghTimer); ghTimer = null;
+  if (!c.sha){ ghUpload(true); return; } // 第一次上傳要先睇 GitHub 上面有冇檔
+  let b;
+  try { b = ghBody(c.sha); } catch (e) { return; }
+  if (b.txt.length > 60000){ ghUpload(true); return; } // keepalive 有大細限制，太大就用普通上傳（做唔到就算）
+  ghBusy = true; ghStatus("⬆️ 上傳中…");
+  ghPut(c, b, true)
+    .then(() => ghStatus("✅ 已上傳 " + ghTime(Date.now())))
+    .catch(e => { if (e.status === 409) ghConflict = true; ghStatus((e.status === 409 ? "⚠️ " : "❌ ") + ghErrText(e)); })
+    .finally(() => { ghBusy = false; });
+}
+
+// 兩邊比較：儲存時間、遊戲日數、箱數、每條蛇嘅名同體重
+function ghSide(title, g, line){
+  const box = document.createElement("div");
+  const add = (tag, t) => { const e = document.createElement(tag); e.textContent = t; box.appendChild(e); return e; };
+  add("b", title);
+  add("span", line);
+  add("span", "遊戲第 " + Math.floor(Number(g.day) || 0) + " 日 · " + g.tanks.length + " 個箱");
+  const ul = document.createElement("ul");
+  g.tanks.forEach(t => {
+    const s = t && t.snake || {};
+    const li = document.createElement("li");
+    li.textContent = (Number(t && t.no) || "?") + " 號箱 " + String(s.name == null ? "？" : s.name).slice(0, 20) + " · " + Math.round(Number(s.weight) || 0) + " 克";
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+  return box;
+}
+// 頁內對話框：回傳 true = 玩家確定
+function ghAsk(kind, remote){
+  return new Promise(res => {
+    const body = document.createElement("div");
+    const p = (t, cls) => { const e = document.createElement("p"); if (cls) e.className = cls; e.textContent = t; body.appendChild(e); };
+    const c = ghCfg();
+    if (kind === "overwrite") p("GitHub 上面嗰份同呢部機上次同步嗰份唔同（可能另一部機玩過）。覆寫會用呢部機嘅進度取代 GitHub 上面嗰份。");
+    else p("還原會用 GitHub 上面嗰份取代呢部機嘅全部飼養箱。");
+    const cmp = document.createElement("div"); cmp.className = "gh-cmp";
+    cmp.appendChild(ghSide("呢部機", game, "最後一次照顧：" + (c.played ? ghTime(c.played) : "未有紀錄")));
+    if (remote.bad){
+      const d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+      b.textContent = "GitHub"; s.textContent = "檔案用唔到：" + remote.bad + "（覆寫後會被取代）";
+      d.appendChild(b); d.appendChild(s); cmp.appendChild(d);
+    } else {
+      cmp.appendChild(ghSide("GitHub", remote.data.save, "儲存時間：" + ghTime(remote.data.savedAt) + "（由" + ghDevWord(remote.data.device) + "上傳）"));
+    }
+    body.appendChild(cmp);
+    if (kind === "overwrite") p("唔想覆寫就撳「取消」；想用 GitHub 嗰份，就改撳「⬇️ 還原」。", "note");
+    else p("還原之前，會將呢部機而家嘅進度另存一份後備喺呢個瀏覽器（只留最近一份）。還原後會按經過嘅時間計返。", "note");
+    openDialog(kind === "overwrite" ? "GitHub 有另一個版本" : "從 GitHub 還原？", body, [
+      {label: "取消", solid: true, fn: () => res(false)},
+      {label: kind === "overwrite" ? "用呢部機嘅覆寫" : "用 GitHub 版本還原", fn: () => res(true)}
+    ]);
+    dlgCancel = () => res(false);
+  });
+}
+
+async function ghRestore(){
+  const c = ghCfg();
+  if (!ghReady(c)){ ghStatus("先填好上面嘅設定，再撳「💾 儲存設定」"); const b = $("#ghBox"); if (b) b.open = true; return; }
+  if (ghBusy){ ghStatus("同步緊，等一陣再試"); return; }
+  ghBusy = true; ghStatus("⬇️ 讀緊 GitHub…");
+  try {
+    const remote = await ghGet(c);
+    if (!remote) throw ghFail("http", 404);
+    if (remote.bad){ ghStatus("❌ GitHub 上面嘅檔案用唔到：" + remote.bad + "。呢部機嘅進度冇郁過"); return; }
+    if (!(await ghAsk("restore", remote))){ ghStatus("已取消，呢部機冇改動"); return; }
+    ghApply(remote);
+  } catch (e){ ghStatus("❌ " + ghErrText(e, true)); }
+  finally { ghBusy = false; }
+}
+// 經返現有嘅載入流程：版本檢查 → 補齊欄位 → 按經過時間結算
+function ghApply(remote){
+  let g = null;
+  try { g = normalizeGame(JSON.parse(JSON.stringify(remote.data.save))); } catch (e) { g = null; }
+  if (!g || !isV2(g)){ ghStatus("❌ GitHub 上面嘅存檔讀唔到，呢部機嘅進度冇郁過"); return false; }
+  save();
+  try { localStorage.setItem(BEFORE_KEY, JSON.stringify(game)); }
+  catch (e){ ghStatus("❌ 呢部機存唔到後備（瀏覽器空間唔夠？），為咗安全冇還原"); return false; }
+  clearTimeout(ghTimer); ghTimer = null;
+  game = g; lastSnakeKey = "";
+  catchUp(); save();
+  ghPatch({sha: remote.sha, last: remote.data.savedAt, dirty: false, pending: undefined});
+  ghConflict = false; ghBanner(null);
+  if (curNo && !game.tanks.some(t => t.no === curNo)) location.hash = "#room"; else route(false);
+  ghStatus("✅ 已還原 GitHub 嘅進度（" + ghTime(remote.data.savedAt) + "，由" + ghDevWord(remote.data.device) + "上傳）");
+  return true;
+}
+
+function ghBanner(remote){
+  const el = $("#ghBanner"); if (!el) return;
+  if (!remote){ el.hidden = true; return; }
+  $("#ghBannerTxt").textContent = "GitHub 上面有較新進度（" + ghTime(remote.data.savedAt) + "，由" + ghDevWord(remote.data.device) + "上傳）";
+  el.hidden = false;
+}
+
+// 開頁（或者儲存設定後）安靜咁睇一次 GitHub：唔會自動取代，亦唔會自動覆寫
+async function ghCheck(){
+  const c0 = ghCfg();
+  if (!ghReady(c0) || ghBusy) return;
+  ghBusy = true; ghStatus("🔍 檢查緊 GitHub…");
+  let resume = false;
+  try {
+    const remote = await ghGet(c0);
+    let c = ghCfg();
+    if (!remote){
+      ghStatus(c.sha ? "⚠️ GitHub 上面搵唔到備份檔（俾人刪咗？），下次上傳會重新建立" : ghBaseText(c) + " · GitHub 上面未有備份，可以撳「⬆️ 上傳」");
+      resume = !!c.dirty;
+      return;
+    }
+    // 上次上傳途中關咗頁：GitHub 上面其實係自己嗰份
+    if (remote.sha !== c.sha && Array.isArray(c.pending) && remote.data && typeof remote.data.savedAt === "string" && c.pending.indexOf(remote.data.savedAt) >= 0){
+      c = ghPatch({sha: remote.sha, last: remote.data.savedAt, pending: undefined, dirty: (c.played || 0) > Date.parse(remote.data.savedAt)});
+    }
+    if (remote.sha === c.sha){ ghShowBase(); resume = !!c.dirty; return; }
+    ghConflict = true;
+    if (remote.bad){ ghStatus("⚠️ GitHub 上面嘅檔案用唔到（" + remote.bad + "），未有自動上傳或者還原"); return; }
+    const rAt = Date.parse(remote.data.savedAt) || 0;
+    if (!c.dirty && rAt > (c.played || 0)){
+      ghBanner(remote);
+      ghStatus("GitHub 上面有較新進度，未有自動取代；撳「睇差異再還原」");
+      return;
+    }
+    ghStatus("⚠️ GitHub 上面嘅進度同呢部機唔同，未有自動覆寫。撳「⬆️ 上傳」或者「⬇️ 還原」睇差異");
+  } catch (e){
+    ghStatus("❌ " + ghErrText(e));
+  } finally {
+    ghBusy = false;
+    if (resume && !ghConflict) ghSchedule();
+  }
+}
+
+function ghInit(){
+  const c = ghCfg();
+  $("#ghRepo").value = c.repo || GH_DEF_REPO;
+  $("#ghPath").value = c.path || GH_DEF_PATH;
+  $("#ghToken").value = c.token || "";
+  $("#ghAuto").checked = c.auto !== false;
+  ghShowBase();
+  $("#ghSave").onclick = () => {
+    const repo = $("#ghRepo").value.trim(), token = $("#ghToken").value.trim(), auto = $("#ghAuto").checked;
+    const path = $("#ghPath").value.trim().replace(/^\/+/, "") || GH_DEF_PATH;
+    if (repo && !/^[^/\s]+\/[^/\s]+$/.test(repo)){ ghStatus("❌ 倉庫格式要係 用戶名/倉庫名"); $("#ghRepo").focus(); return; }
+    const old = ghCfg();
+    const same = old.repo === repo && old.path === path; // 換咗倉庫或者路徑，就要重新確認 GitHub 版本
+    ghSet({repo, path, token, auto, played: old.played, dirty: old.dirty,
+      sha: same ? old.sha : undefined, last: same ? old.last : undefined, pending: same ? old.pending : undefined});
+    $("#ghPath").value = path;
+    clearTimeout(ghTimer); ghTimer = null;
+    ghConflict = false; ghBanner(null);
+    if (!repo || !token){ ghStatus("已儲存 · 未填好倉庫同 Token，同步未開"); return; }
+    ghStatus("已儲存 ✅");
+    ghCheck();
+  };
+  $("#ghUp").onclick = () => ghUpload(false);
+  $("#ghDown").onclick = () => ghRestore();
+  $("#ghBannerBtn").onclick = () => ghRestore();
+  ghCheck();
+}
+
 // 用 location.hash 揀畫面：#room＝蛇房，#tank-N＝第 N 號箱
 function route(byUser){
   const m = /^#tank-(\d+)$/.exec(location.hash);
@@ -1383,7 +1755,9 @@ function start(data){
   catchUp();
   save();
   route(false);
+  // 時間結算：只存本機，唔會觸發上傳
   setInterval(() => { catchUp(); save(); render(); }, 20000);
+  try { ghInit(); } catch (e) { /* 同步出咩事都唔影響遊戲 */ }
 }
 
 window.claude?.hot?.snapshot(() => game);
