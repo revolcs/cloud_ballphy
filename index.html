@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>雲養球蟒</title>
-<meta name="claude:search" content="一個手機都玩得順手嘅療癒網頁小遊戲，喺網上「雲養」全身純白、藍眼或黑眼嘅 BEL 白化球蟒，最多 6 個飼養箱，蛇房一格一個箱，一眼睇到邊條肚餓、要清潔、要換水、蛻皮要噴水或者緊張。入箱可以解凍鼠仔餵食、換水、清便便、調溫控器、噴水、泡澡、摸摸上手、量體重、放攀爬木，經歷蛻皮週期，每箱有自己嘅成長紀錄同日誌。介面係糖果貼紙風（粉紅底、白色卡、深紫粗框立體按鈕）；飼養箱可以喺寫實相片風（暖光日光箱）同可愛貼紙風（粉紫色卡通箱配 Q 版蛇貼紙）之間切換，蛇會盤住、探頭、霧眼、縮成球、匿入躲避屋。進度存喺本機，亦可以同步去私人 GitHub 倉庫換機接住玩。">
+<meta name="claude:search" content="一個手機都玩得順手嘅療癒網頁小遊戲，喺網上「雲養」全身純白、藍眼或黑眼嘅 BEL 白化球蟒，最多 6 個飼養箱，蛇房一格一個箱，一眼睇到邊條肚餓、要清潔、要換水、蛻皮要噴水或者緊張。入箱可以解凍鼠仔餵食、換水、清便便、調加熱同溫控器、設定燈（自動／長開／長熄）、噴水、泡澡、摸摸上手、量體重、放攀爬木，經歷蛻皮週期，箱內跟遊戲時間分日夜，每箱有自己嘅成長紀錄同日誌。介面係糖果貼紙風，有日夜模式（自動按 GMT+8 地區每月大約日出日落、日間、夜間循環切換），夜間換成深夜紫配亮色貼紙；飼養箱可以喺寫實相片風同可愛貼紙風之間切換，可愛箱按箱內日夜同開熄燈有四款背景。進度存喺本機，亦可以同步去私人 GitHub 倉庫換機接住玩。">
 <!-- 自用頁面：叫搜尋引擎唔好收錄、唔好跟連結 -->
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,26 +27,78 @@
   --coral:#FF8F78;                      /* 偏低嘅進度條 */
   /* 由上面調出嚟嘅輔助色 */
   --soft:color-mix(in srgb,var(--bg) 30%,var(--card));      /* 安靜區塊 */
-  --dot:color-mix(in srgb,var(--bg) 78%,#ff8cc6);           /* 底色波點 */
   --line:color-mix(in srgb,var(--ink) 22%,transparent);     /* 細分隔線 */
   --peach-soft:color-mix(in srgb,var(--peach) 38%,var(--card));
+  --mint-soft:color-mix(in srgb,var(--mint) 55%,var(--card));
   --scrim:color-mix(in srgb,var(--ink) 55%,transparent);
+  /* 用途色（日間同原本一樣；夜間喺下面 data-sky="night" 另外定義） */
+  --lemon-ink:var(--ink);      /* 檸檬黃底上面嘅字 */
+  --lav-text:var(--lav-ink);   /* 卡片上面嘅薰衣草色字（例如「撳入去照顧 →」） */
+  --warn-text:var(--peach-ink);/* 卡片上面「偏低」嘅字 */
+  --accent:var(--lav-ink);     /* 剔格、單選、滑桿 */
+  --sky-strong:var(--ink);     /* 天藍卡入面嘅粗體數字 */
+  --mark:var(--lemon);         /* 螢光筆底線 */
+  --chart-fill:color-mix(in srgb,var(--lemon) 55%,var(--card)); /* 體重線圖下面嘅填色 */
+  /* 頁面底紋：日間粉紅波點 */
+  --dot:color-mix(in srgb,var(--bg) 78%,#ff8cc6);
+  --pattern:radial-gradient(var(--dot) 1.6px,transparent 2.2px);
+  --pattern-size:22px 22px;
+  --pattern-pos:0 0;
   /* 場景底色（圖未畫好嗰一刻都唔會係白／黑一片） */
   --box-night:#1a1410;   /* 可愛畫風：夜晚深色箱 */
   --box-sand:#e6d1ad;    /* 寫實畫風：暖色木屑 */
   --box-cute:#f3dcef;    /* 可愛畫風：粉紫貼紙箱 */
+  /* 可愛場景嘅落地影、貼紙影、洞口陰影（r,g,b），夜間換深紫黑 */
+  --cute-shade:92,74,124; --cute-drop:88,62,120; --cute-hole:74,40,100;
   --font-body:"Nunito","Chiron GoRound TC","PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
   --edge:2px solid var(--ink);
   --lift:0 4px 0 var(--ink);   /* 加厚底邊（實色，唔係模糊陰影） */
   --r-lg:22px; --r-md:16px; --r-sm:12px;
   color-scheme:light;
 }
+/* ── 夜間（Gen Z 深夜紫）：同一套貼紙語言，只係換晒顏色 token ──
+   由 <head> 嗰段程式按「自動／日間／夜間」喺 <html> 設 data-sky="night"（日間 = day）。 */
+:root[data-sky="night"]{
+  --bg:#1A1530;        /* 頁面底（深夜紫藍） */
+  --card:#241D3A;      /* 卡片 */
+  --ink:#EFE9FF;       /* 文字＋外框（亮淡紫白） */
+  --ink-2:#BFB3E0;     /* 次要文字 */
+  --lav:#B9A6FF;  --lav-ink:#1E1546;
+  --sky:#A3D9FF;  --sky-ink:#0A2642;
+  --lemon:#FFD76A;
+  --mint:#9FE1CB; --mint-ink:#0A3A2C;
+  --peach:#FFB59E; --peach-ink:#4D1608;
+  --coral:#FF8F78;
+  --soft:color-mix(in srgb,var(--bg) 45%,var(--card));
+  --line:color-mix(in srgb,var(--ink) 24%,transparent);
+  --peach-soft:color-mix(in srgb,var(--peach) 12%,var(--card));
+  --mint-soft:color-mix(in srgb,var(--mint) 15%,var(--card));
+  --scrim:color-mix(in srgb,#07040F 72%,transparent);
+  --lemon-ink:#2E2108;
+  --lav-text:var(--lav);
+  --warn-text:var(--peach);
+  --accent:var(--lav);
+  --sky-strong:var(--sky-ink);
+  --mark:color-mix(in srgb,var(--lemon) 34%,transparent);
+  --chart-fill:color-mix(in srgb,var(--lav) 42%,var(--card));
+  /* 底紋：好淡嘅細星點（兩層錯開，唔整齊先似星空） */
+  --dot:color-mix(in srgb,var(--ink) 20%,transparent);
+  --pattern:radial-gradient(var(--dot) .9px,transparent 1.5px),radial-gradient(color-mix(in srgb,var(--lemon) 22%,transparent) .8px,transparent 1.4px);
+  --pattern-size:47px 47px,73px 73px;
+  --pattern-pos:0 0,29px 41px;
+  --box-sand:#4b3d37;
+  --box-cute:#2C2456;
+  --cute-shade:12,6,34; --cute-drop:10,6,30; --cute-hole:8,4,24;
+  color-scheme:dark;
+}
+/* 換日夜嗰一刻：唔做過場（濾鏡、底色即刻換），由程式加一兩格畫面就拎走 */
+:root.sky-now *,:root.sky-now *::before,:root.sky-now *::after{transition:none!important}
 *{box-sizing:border-box}
 html{background:var(--bg);color:var(--ink)}
 html,body{margin:0}
 body{
   min-height:100%;color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;
-  background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.6px,transparent 2.2px);background-size:22px 22px;
+  background-color:var(--bg);background-image:var(--pattern);background-size:var(--pattern-size);background-position:var(--pattern-pos);
   overflow-x:hidden;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums;
 }
 .wrap{max-width:1120px;margin:0 auto;padding:16px 16px 48px}
@@ -54,14 +106,14 @@ h1,h2,h3,p{margin:0}
 button,input,select{font:inherit;color:inherit}
 a{color:var(--ink)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-::selection{background:var(--lemon);color:var(--ink)}
+::selection{background:var(--lemon);color:var(--lemon-ink)}
 [hidden]{display:none!important}
 
 /* ── 頂部 ── */
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 12px;flex-wrap:wrap;margin-bottom:16px}
 .top > div:first-child{min-width:0;flex:1 1 150px}
 .kicker{display:inline-block;margin-top:2px;padding:1px 10px;font-size:.76rem;font-weight:800;letter-spacing:.04em;
-  color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
+  color:var(--lemon-ink);background:var(--lemon);border:var(--edge);border-radius:999px}
 .top h1{margin-top:6px;font-size:clamp(2.2rem,10vw,3.3rem);font-weight:900;line-height:1.08;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
 .top-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .clock{padding:3px 12px 4px;font-size:.78rem;line-height:1.35;color:var(--ink-2);text-align:right;
@@ -95,6 +147,29 @@ a{color:var(--ink)}
 .art-seg button[aria-pressed="true"]{background:var(--lav);color:var(--lav-ink);font-weight:900;box-shadow:inset 0 0 0 2px var(--ink)}
 .art-seg button:focus-visible{outline-offset:1px}
 .art-note{margin-top:10px}
+/* 遊戲時間旁邊嘅箱內日／夜小標示 */
+.tod{display:inline-block;margin-left:4px;padding:0 7px;font-size:.72rem;font-weight:900;line-height:1.45;border:1.5px solid var(--ink);border-radius:999px;
+  background:var(--card);color:var(--ink)}
+/* 燈：三選一（喺天藍環境卡入面） */
+.light-row{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+.light-row > span{font-weight:900;min-width:1.4em}
+.light-row .radio{gap:0 14px}
+.light-now{margin:-4px 0 0;width:100%}
+/* ── 日夜模式掣（自動／日間／夜間，全部箱共用）：同畫風切換同一款藥丸 ── */
+.top-ctl{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+@media (min-width:600px){.top-ctl{flex-direction:row;align-items:center}}
+.sky-btn{display:inline-flex;align-items:center;gap:6px;min-height:46px;min-width:44px;padding:4px 14px 4px 10px;border:var(--edge);border-radius:999px;
+  background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--ink);font-size:.86rem;font-weight:900;cursor:pointer;touch-action:manipulation;
+  transition:transform .08s ease-out,box-shadow .08s ease-out}
+.sky-btn:hover{background:var(--soft)}
+.sky-btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.sky-btn svg{display:block;width:22px;height:22px;flex:none}
+.sky-btn .sk-fill{fill:var(--lemon)}
+.sky-btn .sk-line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 頁內小提示（換日夜模式時用）：貼紙卡，幾秒後自己收埋 */
+.toast{position:fixed;left:50%;bottom:20px;z-index:60;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;
+  padding:8px 16px;font-size:.9rem;font-weight:800;line-height:1.45;text-align:center;color:var(--ink);background:var(--card);
+  border:var(--edge);border-bottom-width:5px;border-radius:var(--r-md);pointer-events:none}
 
 /* ── 版面 ── */
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
@@ -115,7 +190,7 @@ a{color:var(--ink)}
 .tank.frame-real #scene{height:100%}
 /* 可愛畫風：冇爬木圖，喺箱左上角貼個小標籤 */
 .climb-tag{position:absolute;left:10px;top:12px;z-index:8;margin:0;padding:1px 10px;font-size:.74rem;font-weight:800;line-height:1.35;
-  color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
+  color:var(--lemon-ink);background:var(--lemon);border:var(--edge);border-radius:999px}
 .art-wait{position:absolute;left:10px;bottom:10px;z-index:8;margin:0;padding:1px 10px;font-size:.72rem;font-weight:800;
   color:var(--ink);background:var(--card);border:var(--edge);border-radius:999px}
 .status-line{margin-top:14px;font-size:1.08rem;font-weight:700;line-height:1.5;min-height:1.6em}
@@ -146,22 +221,24 @@ a{color:var(--ink)}
 .act.attn{background:var(--peach);color:var(--peach-ink)}
 .act.attn .h{color:var(--peach-ink);font-weight:800}
 .act.attn::after{content:"要做";position:absolute;top:-10px;right:-4px;padding:0 6px;font-size:.66rem;font-weight:900;line-height:1.55;
-  color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
+  color:var(--lemon-ink);background:var(--lemon);border:var(--edge);border-radius:999px}
 
 /* ── 環境（天藍卡） ── */
 .env{margin-top:14px;padding:10px 14px 12px;background:var(--sky);color:var(--sky-ink);border:var(--edge);border-bottom-width:5px;border-radius:var(--r-md)}
 .env-row{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
 .env-row + .env-row{margin-top:6px}
 .env .note{color:var(--sky-ink)}
+/* 天藍卡入面嘅剔格、單選同滑桿：天藍卡日夜都係淺色，所以原生控制項用淺色樣式＋深色強調色 */
+.env{--accent:var(--lav-ink);color-scheme:light}
 .switch{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-weight:700}
-.switch input{width:22px;height:22px;accent-color:var(--lav-ink);margin:0}
+.switch input{width:22px;height:22px;accent-color:var(--accent);margin:0}
 .read{font-size:.84rem;color:var(--sky-ink)}
-.read b{color:var(--ink);font-weight:900}
+.read b{color:var(--sky-strong);font-weight:900}
 .read b.bad{padding:0 6px;background:var(--peach);color:var(--peach-ink);border-radius:999px;box-shadow:inset 0 0 0 2px var(--ink)}
 .range-wrap{flex:1 1 200px;display:flex;align-items:center;gap:10px}
 .range-wrap label{white-space:nowrap;font-size:.92rem;font-weight:700}
-input[type=range]{flex:1;min-width:0;accent-color:var(--lav-ink);height:32px}
-.range-wrap output{min-width:3.4em;text-align:right;font-weight:900;color:var(--ink)}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:32px}
+.range-wrap output{min-width:3.4em;text-align:right;font-weight:900;color:var(--sky-strong)}
 
 /* ── 狀態條 ── */
 .meters{list-style:none;margin:0;padding:0}
@@ -173,12 +250,12 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--lav-ink);height:32px}
 .bar i.low{background:var(--coral)}
 .bar i.cool{background:var(--sky)}
 .meters .vw{font-size:.8rem;font-weight:700;color:var(--ink-2);text-align:right}
-.meters .vw.low{color:var(--peach-ink);font-weight:900}
+.meters .vw.low{color:var(--warn-text);font-weight:900}
 /* 狀態區標題列：收埋／打開（收埋時標題旁顯示一句摘要） */
 .stat-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:6px}
 .panel .stat-head h2{margin-bottom:0}
 .stat-sum{flex:1 1 auto;min-width:0;font-size:.84rem;font-weight:700;color:var(--ink-2)}
-.stat-sum.low{color:var(--peach-ink);font-weight:900}
+.stat-sum.low{color:var(--warn-text);font-weight:900}
 .stat-tog{margin-left:auto;margin-bottom:4px;min-width:5.2em;padding:6px 14px}
 
 /* ── 提示 ── */
@@ -187,7 +264,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--lav-ink);height:32px}
 .tips li::before{content:"";position:absolute;left:9px;top:.78em;width:12px;height:12px;border:var(--edge);border-radius:50%;background:var(--lemon)}
 .tips li.warn{background:var(--peach-soft);color:var(--ink)}
 .tips li.warn::before{background:var(--coral)}
-.tips li.ok{background:color-mix(in srgb,var(--mint) 55%,var(--card))}
+.tips li.ok{background:var(--mint-soft)}
 .tips li.ok::before{background:var(--mint)}
 
 /* ── 日誌（安靜） ── */
@@ -209,7 +286,7 @@ summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;f
 summary::-webkit-details-marker{display:none}
 summary::after{content:"＋";margin-left:auto;flex:none;display:grid;place-items:center;width:26px;height:26px;font-size:.9rem;
   background:var(--card);border:var(--edge);border-radius:50%}
-details[open] > summary::after{content:"－";background:var(--lemon)}
+details[open] > summary::after{content:"－";background:var(--lemon);color:var(--lemon-ink)}
 .rec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
 .rec-grid div{padding:8px 10px;background:var(--card);border:var(--edge);border-radius:var(--r-sm)}
 .rec-grid b{display:block;font-size:1.2rem;font-weight:900}
@@ -220,7 +297,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 .rec ol li span:first-child{color:var(--ink-2);white-space:nowrap}
 .rec ol li span:last-child{text-align:right}
 #weightChart{display:block;width:100%;height:76px;background:var(--card);border:var(--edge);border-radius:var(--r-sm)}
-#weightChart .wfill{fill:var(--lemon);opacity:.55}
+#weightChart .wfill{fill:var(--chart-fill)}
 #weightChart .wline{fill:none;stroke:var(--ink);stroke-width:2.5}
 
 .field{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
@@ -230,11 +307,11 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 .field input::placeholder{color:var(--ink-2)}
 .radio{display:flex;gap:4px 16px;flex-wrap:wrap}
 .radio label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;min-width:0;font-weight:600}
-.radio input{accent-color:var(--lav-ink);width:20px;height:20px;margin:0}
+.radio input{accent-color:var(--accent);width:20px;height:20px;margin:0}
 
 /* ── 測試用快轉（虛線，明顯唔係正式功能） ── */
 .test{margin-top:18px;padding:10px 12px;border:2px dashed var(--ink-2);border-radius:var(--r-md);display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
-.test .tag{padding:0 8px;font-size:.72rem;font-weight:900;letter-spacing:.06em;color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
+.test .tag{padding:0 8px;font-size:.72rem;font-weight:900;letter-spacing:.06em;color:var(--lemon-ink);background:var(--lemon);border:var(--edge);border-radius:999px}
 
 /* ── 對話框 ── */
 .dlg-back{position:fixed;inset:0;background:var(--scrim);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
@@ -287,12 +364,12 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 .card:hover{transform:translateY(-2px)}
 .card:active{transform:translateY(2px)}
 .card.need{background:var(--peach-soft)}
-.card .no{align-self:flex-start;padding:0 8px;font-size:.72rem;font-weight:900;color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
+.card .no{align-self:flex-start;padding:0 8px;font-size:.72rem;font-weight:900;color:var(--lemon-ink);background:var(--lemon);border:var(--edge);border-radius:999px}
 .card .cn{font-size:1.18rem;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
 .card .thumb{display:block;width:100%;height:auto;aspect-ratio:1400/788;border:var(--edge);border-radius:var(--r-sm);overflow:hidden;background:var(--box-night)}
 .card .badges{margin:2px 0 0;gap:4px}
 .card .badges li{font-size:.72rem;padding:1px 7px}
-.card .go{margin-top:auto;padding-top:2px;font-size:.8rem;font-weight:800;color:var(--lav-ink)}
+.card .go{margin-top:auto;padding-top:2px;font-size:.8rem;font-weight:800;color:var(--lav-text)}
 
 /* ── GitHub 同步 ── */
 .gh{margin-top:18px}
@@ -301,7 +378,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 .gh .field label{min-width:5.5em}
 .gh-help{margin:4px 0 6px;padding:10px 12px;font-size:.85rem;background:var(--card);border:2px dashed var(--ink-2);border-radius:var(--r-sm)}
 .gh-help p + p{margin-top:6px}
-.gh-help b{font-weight:900;background:linear-gradient(transparent 58%,var(--lemon) 58%)}
+.gh-help b{font-weight:900;background:linear-gradient(transparent 58%,var(--mark) 58%)}
 .gh-status{margin-top:8px;font-size:.9rem;font-weight:700;min-height:1.5em;overflow-wrap:anywhere}
 .gh-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px;padding:10px 12px 8px;
   background:var(--sky);color:var(--sky-ink);border:var(--edge);border-bottom-width:5px;border-radius:var(--r-md)}
@@ -318,7 +395,18 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
    座標全部用百分比，對應 real-tank.webp（1400×788）：石洞口約 x 340–480 / y 512–585，木屑地面 y 600–700，水盆 x 1080–1375 / y 555–670 */
 .rs{position:relative;display:block;aspect-ratio:1400/788;overflow:hidden;background:var(--box-sand);isolation:isolate}
 .rs > *{position:absolute}
-.rs .rbg{inset:0;width:100%;height:100%;display:block;transition:filter 1s}
+.rs .rbg{inset:0;width:100%;height:100%;display:block;transition:filter 1s;
+  /* 背景暗度 = 熄燈 × 熄加熱 × 夜間（三樣可以同時出現，乘埋一齊，唔會互相蓋過） */
+  filter:brightness(calc(var(--bl,1) * var(--bh,1) * var(--bn,1))) saturate(calc(var(--sh,1) * var(--sn,1)))}
+/* 換背景圖（日夜／開熄燈）：舊圖疊喺上面好快淡出，唔會閃空白；減少動態就唔做 */
+.rs .rbg-old{inset:0;width:100%;height:100%;display:block;pointer-events:none;animation:bgout .24s ease-out forwards}
+@keyframes bgout{to{opacity:0}}
+/* 寫實箱「箱內夜間」（跟遊戲時間，唔係跟介面主題）：輕微藍紫暗調（疊喺背景同便便上面、蛇下面，蛇同資訊保持清楚） */
+.rs.tank-night:not(.cute)::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(60,46,150,.36),rgba(34,26,96,.4));mix-blend-mode:multiply}
+.rs.tank-night:not(.cute){--bn:.86;--sn:.82}
+/* 寫實箱熄燈（冇對應嘅圖）：成個背景暗少少 */
+.rs.light-off:not(.cute){--bl:.8}
 .rs.wait img{opacity:0}
 .rs .rlayer{inset:0;width:100%;height:100%;display:block}
 /* 呼吸放喺外框：底圖、吐信圖、殘皮圖一齊郁，永遠對齊 */
@@ -348,7 +436,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 .rs.dull .rhole img{filter:sepia(.1) grayscale(.4) brightness(.85)}
 .rs .rcold{inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1s;
   background:linear-gradient(to bottom,rgba(30,60,105,.42),rgba(14,28,60,.5));mix-blend-mode:multiply}
-.rs.heat-off .rbg{filter:brightness(.62) saturate(.45)}
+.rs.heat-off{--bh:.78;--sh:.55}
 .rs.heat-off .rcold{opacity:1}
 .rs.heat-off .rsnake img{filter:brightness(.82) saturate(.6) drop-shadow(0 3px 4px rgba(20,20,30,.4))}
 .rs.heat-off.dull .rsnake img{filter:brightness(.78) grayscale(.45) drop-shadow(0 3px 4px rgba(20,20,30,.4))}
@@ -362,7 +450,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
   color:var(--ink);background:var(--card);border:var(--edge);border-radius:10px}
 .rs .rmeter b{font-weight:900}
 .rs .rtags{top:4%;left:2.5%;z-index:5;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:46%}
-.rs .rtags li{font-size:.7rem;font-weight:800;line-height:1.3;padding:1px 8px;color:var(--ink);background:var(--lemon);border:var(--edge);border-radius:999px}
+.rs .rtags li{font-size:.7rem;font-weight:800;line-height:1.3;padding:1px 8px;color:var(--lemon-ink);background:var(--lemon);border:var(--edge);border-radius:999px}
 .rs .rbowl{left:79%;top:60%;z-index:5;margin:0;transform:translateX(-50%);font-size:.7rem;font-weight:800;line-height:1.3;padding:1px 8px;white-space:nowrap;
   color:var(--peach-ink);background:var(--peach);border:var(--edge);border-radius:999px}
 .rs .rcoldtxt{left:50%;top:26%;z-index:5;margin:0;transform:translateX(-50%);width:max-content;max-width:86%;text-align:center;font-size:.8rem;font-weight:800;line-height:1.35;
@@ -373,21 +461,22 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
    座標對應 cute-tank.webp（1400×788）：圓拱洞口約 x 233–389 / y 463–585，木屑地面 y 473–725，水盆水面 x 1066–1296 / y 528–578，保溫燈罩 x 560–850 / y 155–222 */
 .rs.cute{background:var(--box-cute)}
 .rs.cute .rsnake{animation-name:cbreathe}
-.rs.cute .rsnake img{filter:drop-shadow(0 2px 3px rgba(88,62,120,.22))}
+.rs.cute .rsnake img{filter:drop-shadow(0 2px 3px rgba(var(--cute-drop),.22))}
 .rs.cute .rsnake.sway img{animation:csway 6s ease-in-out infinite;transform-origin:50% 100%}
 /* 可愛攀爬木（蛇連樹枝一張圖）：同寫實爬木圖一樣，整張圖好輕微咁呼吸（縮圖唔郁） */
 .rs.cute:not(.rthumb) .rsnake.climb{animation-name:rclimb;animation-duration:4.6s;transform-origin:50% 100%}
 .rs.cute .rsnake .rtongue{display:none}
-.rs.cute .rshadow{background:radial-gradient(closest-side,rgba(92,74,124,.56),rgba(92,74,124,.3) 55%,rgba(92,74,124,0));filter:blur(2px)}
+.rs.cute .rshadow{background:radial-gradient(closest-side,rgba(var(--cute-shade),.56),rgba(var(--cute-shade),.3) 55%,rgba(var(--cute-shade),0));filter:blur(2px)}
 .rs.cute .rhole{left:16.143%;top:58.376%;width:12%;height:15.863%;
   clip-path:polygon(4.2% 100%, 6.5% 80%, 7.5% 63.9%, 10.4% 48.4%, 15% 34.4%, 21.1% 22.3%, 28.6% 12.8%, 37% 6.2%, 46% 2.8%, 55.2% 2.8%, 64.2% 6.2%, 72.6% 12.8%, 80.1% 22.3%, 86.2% 34.4%, 90.8% 48.4%, 93.7% 63.9%, 94.6% 80%, 97% 100%)}
 .rs.cute .rhole img{left:8%;bottom:-8%;width:85%;filter:none;animation-name:cbreathe}
-.rs.cute .rhole::after{background:linear-gradient(to bottom,rgba(74,40,100,.4),rgba(74,40,100,.1) 50%,rgba(74,40,100,0) 78%)}
-.rs.cute.dull .rsnake img{filter:grayscale(.3) brightness(.95) drop-shadow(0 2px 3px rgba(88,62,120,.22))}
+.rs.cute .rhole::after{background:linear-gradient(to bottom,rgba(var(--cute-hole),.4),rgba(var(--cute-hole),.1) 50%,rgba(var(--cute-hole),0) 78%)}
+.rs.cute.dull .rsnake img{filter:grayscale(.3) brightness(.95) drop-shadow(0 2px 3px rgba(var(--cute-drop),.22))}
 .rs.cute.dull .rhole img{filter:grayscale(.3) brightness(.92)}
-.rs.cute.heat-off .rbg{filter:brightness(.74) saturate(.55)}
-.rs.cute .rcold{background:linear-gradient(to bottom,rgba(70,90,150,.38),rgba(50,60,120,.42))}
-.rs.cute.heat-off .rsnake img,.rs.cute.heat-off .rhole img{filter:brightness(.84) saturate(.6) drop-shadow(0 2px 3px rgba(40,30,70,.3))}
+/* 可愛畫風：開熄燈、日夜各有自己嘅背景圖（見 ART.cute.bg），熄加熱只係加一層好輕嘅偏冷色＋文字，唔再壓暗 */
+.rs.cute.heat-off{--sh:.9}
+.rs.cute .rcold{background:linear-gradient(to bottom,rgba(90,130,200,.16),rgba(70,100,180,.2))}
+.rs.cute.heat-off .rsnake img,.rs.cute.heat-off .rhole img{filter:saturate(.85) drop-shadow(0 2px 3px rgba(var(--cute-drop),.25))}
 .rs.cute .rmist{background:radial-gradient(40% 30% at 25% 30%,rgba(236,240,255,.85),transparent 70%),radial-gradient(45% 32% at 62% 45%,rgba(236,240,255,.8),transparent 70%),
     radial-gradient(35% 28% at 85% 25%,rgba(236,240,255,.75),transparent 70%),linear-gradient(rgba(225,232,255,.35),rgba(225,232,255,.15))}
 .rs.cute .rbowl{left:84.3%;top:56.5%}
@@ -400,6 +489,42 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 @media (max-width:360px){.actions{gap:10px 6px}.act .l{font-size:.98rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* 日夜模式（自動／日間／夜間）：喺第一次畫畫面之前就決定，喺 <html> 設 data-sky，避免先閃一下日間先變夜間。
+   選擇記喺介面偏好（UI 鍵入面嘅 theme 欄），唔入遊戲存檔、唔上傳。主程式經 window.cbpSky 用返同一套。 */
+(function(){
+  "use strict";
+  var TZ8_MS = 8 * 3600000; // 時間一律用 UTC+8 計，唔跟部機嘅時區
+  /* GMT+8 地區每月大約嘅日出日落時間（固定表）：[日出, 日落]，以分鐘計（GMT+8 時鐘時間），當月用當月嗰組 */
+  function hm(t){ var a = t.split(":"); return a[0] * 60 + Number(a[1]); }
+  var SUN_TABLE = [["07:05","17:55"],["06:55","18:15"],["06:30","18:30"],["06:05","18:40"],["05:45","18:55"],["05:40","19:10"],
+    ["05:50","19:10"],["06:00","18:55"],["06:10","18:25"],["06:20","18:00"],["06:35","17:40"],["06:55","17:45"]];
+  var S = window.cbpSky = {
+    modes: ["auto", "light", "dark"],
+    mode: "auto",
+    now: function(){ return Date.now(); },   // 測試時可以覆寫
+    // 而家（UTC+8）係第幾個月、幾多分鐘
+    clock: function(){ var d = new Date(S.now() + TZ8_MS); return {m: d.getUTCMonth(), min: d.getUTCHours() * 60 + d.getUTCMinutes()}; },
+    // 今個月嘅日出日落（"06:55"、"17:45"）
+    sun: function(){ var r = SUN_TABLE[S.clock().m]; return {rise: r[0], set: r[1]}; },
+    // 自動：日出之後、日落之前係日間，其餘夜間
+    autoNight: function(){ var c = S.clock(), r = SUN_TABLE[c.m]; return c.min < hm(r[0]) || c.min >= hm(r[1]); },
+    isNight: function(){ return S.mode === "dark" || (S.mode === "auto" && S.autoNight()); },
+    // 設定 data-sky；回傳有冇轉過
+    apply: function(){
+      var el = document.documentElement, v = S.isNight() ? "night" : "day", was = el.getAttribute("data-sky");
+      if (was === v) return false;
+      el.setAttribute("data-sky", v);
+      return was !== null;
+    }
+  };
+  try {
+    var o = JSON.parse(localStorage.getItem("cloud-ball-python-ui-v1") || "null");
+    if (o && S.modes.indexOf(o.theme) >= 0) S.mode = o.theme;
+  } catch (e) { /* 讀唔到就用自動 */ }
+  S.apply();
+})();
+</script>
 </head>
 <body>
 <main class="wrap">
@@ -410,11 +535,14 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
       <h1 id="nameTitle" tabindex="-1">蛇房</h1>
     </div>
     <div class="top-r">
-      <div class="art-seg" role="group" aria-label="畫風（全部箱共用）">
-        <button type="button" id="artBtnReal" data-art="real" aria-pressed="true">寫實</button>
-        <button type="button" id="artBtnCute" data-art="cute" aria-pressed="false">可愛</button>
+      <div class="top-ctl">
+        <div class="art-seg" role="group" aria-label="畫風（全部箱共用）">
+          <button type="button" id="artBtnReal" data-art="real" aria-pressed="true">寫實</button>
+          <button type="button" id="artBtnCute" data-art="cute" aria-pressed="false">可愛</button>
+        </div>
+        <button type="button" class="sky-btn" id="skyBtn" aria-label="日夜模式：自動（按 GMT+8 地區日出日落）"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" id="skyIc"></svg><span id="skyTxt">自動</span></button>
       </div>
-      <p class="clock">第 <b id="dayNum">1</b> 日<br><span id="gameTime">--:--</span></p>
+      <p class="clock">第 <b id="dayNum">1</b> 日<br><span id="gameTime">--:--</span> <span class="tod" id="todTag">日間</span></p>
     </div>
   </header>
 
@@ -433,7 +561,8 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
     <div class="test">
       <span class="tag">測試用</span>
       <button class="btn" type="button" id="ffRoomBtn">快轉一日</button>
-      <span class="note">試玩用：全部箱即刻過一個遊戲日。</span>
+      <button class="btn" type="button" id="ffHalfRoomBtn">快轉半日</button>
+      <span class="note">試玩用：全部箱即刻過一個遊戲日／半日（半日會日夜互換）。</span>
     </div>
     <div class="field" style="margin-top:14px">
       <button class="btn quiet" type="button" id="resetRoomBtn">重新開始（清走全部飼養箱）</button>
@@ -600,8 +729,17 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
         </div>
         <div class="env">
           <div class="env-row">
-            <label class="switch" for="heaterToggle"><input type="checkbox" id="heaterToggle"> 加熱墊＋保溫燈</label>
+            <label class="switch" for="heaterToggle"><input type="checkbox" id="heaterToggle"> 加熱墊（管溫度）</label>
             <span class="read">熱區 <b id="rHot">--</b> · 冷區 <b id="rCool">--</b> · 濕度 <b id="rHum">--</b></span>
+          </div>
+          <div class="env-row light-row">
+            <span id="lightLbl">燈</span>
+            <div class="radio" role="radiogroup" aria-labelledby="lightLbl" aria-describedby="lightNow">
+              <label for="lightAuto"><input type="radio" name="lightMode" id="lightAuto" value="auto"> 自動</label>
+              <label for="lightOnR"><input type="radio" name="lightMode" id="lightOnR" value="on"> 長開</label>
+              <label for="lightOffR"><input type="radio" name="lightMode" id="lightOffR" value="off"> 長熄</label>
+            </div>
+            <p class="note light-now" id="lightNow"></p>
           </div>
           <div class="env-row">
             <div class="range-wrap">
@@ -677,15 +815,17 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
       <div class="test">
         <span class="tag">測試用</span>
         <button class="btn" type="button" id="ffBtn">快轉一日</button>
-        <span class="note">試玩用：全部箱即刻過一個遊戲日。</span>
+        <button class="btn" type="button" id="ffHalfBtn">快轉半日</button>
+        <span class="note">試玩用：全部箱即刻過一個遊戲日／半日（半日會日夜互換）。</span>
       </div>
       <a class="back low" href="#room">← 返回蛇房</a>
     </div>
   </div>
   </div>
   <!-- 版本標記：每次推新版都要改呢行，等玩家一眼睇到自己開緊邊個版本（舊版快取嘅時候好有用） -->
-  <p class="note ver" id="verTag">版本 2026-12-14c</p>
+  <p class="note ver" id="verTag">版本 2026-12-14d</p>
 </main>
+<p class="toast" id="skyToast" role="status" aria-live="polite" hidden></p>
 
 <div class="dlg-back" id="dlgBack">
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" id="dlg">
@@ -715,6 +855,7 @@ let started = false;
 /* ───────── 畫風（顯示偏好） ─────────
    全部箱共用，存喺獨立嘅 UI_KEY：唔入遊戲存檔（SAVE_KEY），亦唔會隨 GitHub 同步上傳。 */
 const UI_KEY = "cloud-ball-python-ui-v1";
+const SKY_MODES = ["auto", "light", "dark"];
 const REAL_IMGS = ["tank", "coil", "peek", "foggy", "rest", "ball", "coil-black", "peek-black", "foggy-black",
   "coil-tongue", "coil-black-tongue", "coil-fed", "shed-overlay", "climb", "climb-black"];
 const REAL_SIZE = {tank: [1400, 788], coil: [900, 573], peek: [900, 708], foggy: [900, 654], rest: [900, 730],
@@ -728,9 +869,11 @@ function readUi(){
   let o = null;
   try { o = JSON.parse(localStorage.getItem(UI_KEY) || "null"); } catch (e) { o = null; }
   // statOpen：狀態區打開定收埋（舊資料冇呢欄就當打開）
-  return {art: o && o.art === "cute" ? "cute" : "real", statOpen: !(o && o.statOpen === false)};
+  // theme：日夜模式 auto／light／dark（舊資料冇呢欄就當自動）
+  return {art: o && o.art === "cute" ? "cute" : "real", statOpen: !(o && o.statOpen === false),
+    theme: o && SKY_MODES.indexOf(o.theme) >= 0 ? o.theme : "auto"};
 }
-function saveUi(){ try { localStorage.setItem(UI_KEY, JSON.stringify({art: ui.art, statOpen: ui.statOpen})); } catch (e) { /* 存唔到就算 */ } }
+function saveUi(){ try { localStorage.setItem(UI_KEY, JSON.stringify({art: ui.art, statOpen: ui.statOpen, theme: ui.theme})); } catch (e) { /* 存唔到就算 */ } }
 function preloadReal(){
   // 開頁即刻預載寫實畫風用到嘅全部圖（背景＋所有蛇圖）＋場景入面 <img> 本身寫嘅路徑
   // （佢哋可能喺呢度之前已經載入失敗，所以再試一次）。載好之前畫面用可愛畫風頂住，唔會見到黑箱。
@@ -783,11 +926,11 @@ function artFallback(){
 }
 preloadReal(); // 開頁就預載，唔使等遊戲開始
 
-/* 可愛畫風嘅圖（cute-tank 背景＋八張貼紙蛇＋藍眼黑眼各兩張蛇連攀爬木）：同寫實圖分開記錄（寫實壞咗唔代表可愛壞咗，反之亦然）。
+/* 可愛畫風嘅圖（四張 cute-tank 背景：日／夜 × 開燈／熄燈，見 ART.cute.bg；八張貼紙蛇＋藍眼黑眼各兩張蛇連攀爬木）：同寫實圖分開記錄（寫實壞咗唔代表可愛壞咗，反之亦然）。
    wait = 載入緊（先用程式畫嘅 SVG 箱＋SVG 蛇頂住）；ok = 全部都載好 → 整個換成圖片場景；
    fail = 有一張載入唔到 → 可愛畫風整個用返 SVG 箱＋SVG 蛇（唔會圖箱配 SVG 蛇，亦唔會 SVG 箱配破圖）。 */
-const CUTE_IMGS = ["tank", "coil", "peek", "foggy", "coil-black", "peek-black", "ball", "shed", "shed-black", "climb-a", "climb-b", "climb-black-a", "climb-black-b"];
-const CUTE_SIZE = {tank: [1400, 788], coil: [900, 729], peek: [900, 841], foggy: [900, 723], "coil-black": [900, 730],
+const CUTE_IMGS = ["tank", "tank-off", "tank-night", "tank-night-on", "coil", "peek", "foggy", "coil-black", "peek-black", "ball", "shed", "shed-black", "climb-a", "climb-b", "climb-black-a", "climb-black-b"];
+const CUTE_SIZE = {tank: [1400, 788], "tank-off": [1400, 788], "tank-night": [1400, 788], "tank-night-on": [1400, 788], coil: [900, 729], peek: [900, 841], foggy: [900, 723], "coil-black": [900, 730],
   "peek-black": [900, 840], ball: [900, 756], shed: [900, 724], "shed-black": [900, 720], "climb-a": [900, 592], "climb-b": [900, 599],
   "climb-black-a": [900, 576], "climb-black-b": [900, 598]};
 let cuteImgs = "wait";
@@ -828,6 +971,19 @@ preloadCute();
 function withSnake(s, fn){ const keep = state; state = s; try { return fn(); } finally { state = keep; } }
 function eachSnake(fn){ game.tanks.forEach(t => withSnake(t.snake, () => fn(t))); }
 
+/* ───────── 箱內日夜同燈 ─────────
+   箱內日夜跟遊戲時間（所有箱共用同一個時鐘）：遊戲時間 07:00 到 19:00 之前係日間，其餘夜間。
+   （介面嘅日夜模式 data-sky 只管網頁深淺色，唔決定箱入面係日定夜。） */
+const LIGHT_MODES = ["auto", "on", "off"];
+function tankHour(){ const d = game ? game.day : state.day; return ((d % 1) + 1) % 1 * 24; }
+function tankIsNight(){ const h = tankHour(); return h < 7 || h >= 19; }
+// 燈實際開唔開：長開／長熄照設定；自動就箱內日間開、夜間熄
+function lightIsOn(s){ s = s || state; return s.lightMode === "on" || (s.lightMode !== "off" && !tankIsNight()); }
+function lightNowText(s){
+  const on = lightIsOn(s);
+  return "而家：" + (on ? "開緊" : "熄咗") + "（" + (s.lightMode === "auto" ? (tankIsNight() ? "夜晚自動熄" : "日間自動開") : s.lightMode === "on" ? "長開" : "長熄") + "）";
+}
+
 function fresh(){
   const now = Date.now();
   return {
@@ -836,6 +992,7 @@ function fresh(){
     fullness: 62, water: 60, dirt: 30, hydration: 80, clean: 70,
     security: 72, bond: 28, humidity: 58,
     heaterOn: true, heatTarget: 32,
+    lightMode: "auto", // 燈：auto＝箱內日間開、夜間熄；on＝長開；off＝長熄。純粹光暗，唔影響任何數值
     poops: [{x: 32, t: "poop"}], poopDue: null,
     lastFeed: -2.6, noFeedUntil: 0, weight: 482,
     phase: "normal", phaseStart: 0, nextShed: 6.5, humSum: 0, humN: 0,
@@ -885,6 +1042,8 @@ function normalize(o){
   // 攀爬木（v6 之後先有）：舊存檔或者壞咗嘅值都補返預設
   if (typeof o.climbUntil !== "number" || !isFinite(o.climbUntil)) o.climbUntil = 0;
   if (typeof o.climbLast !== "number" || !isFinite(o.climbLast)) o.climbLast = -99;
+  // 燈（12-14d 之後先有）：舊存檔冇呢欄或者值唔啱就當自動
+  if (LIGHT_MODES.indexOf(o.lightMode) < 0) o.lightMode = "auto";
   o.v = 1;
   return o;
 }
@@ -1519,8 +1678,9 @@ const CUTE_POOP = [[492, 672], [962, 655], [232, 702], [458, 716]];
 function renderScene(){
   const s = state;
   document.body.classList.toggle("heat-off", !s.heaterOn);
-  $("#lampCone").style.opacity = s.heaterOn ? String(0.55 + (s.heatTarget - 28) * 0.06) : "0.1";
-  $("#bulb").setAttribute("fill", s.heaterOn ? "#ffcf86" : "#4a4038");
+  // 程式畫嘅箱：燈光跟「燈」，底下加熱墊跟「加熱」
+  $("#lampCone").style.opacity = lightIsOn(s) ? String(0.55 + (s.heatTarget - 28) * 0.06) : "0.1";
+  $("#bulb").setAttribute("fill", lightIsOn(s) ? "#ffcf86" : "#4a4038");
   $("#heatMat").setAttribute("opacity", s.heaterOn ? ".85" : ".08");
   $("#tHot").textContent = hotTemp().toFixed(0) + "°C";
   $("#tHum").textContent = Math.round(s.humidity) + "%";
@@ -1664,20 +1824,29 @@ function realTags(s){
   return t;
 }
 /* 兩種畫風嘅圖片場景共用同一套結構（背景＋蛇圖＋落地影＋疊加資訊），各自只提供：
-   圖嘅路徑同尺寸、姿勢→蛇圖同位置、便便位、水盆位、熄燈遮罩、額外標籤。 */
-// 可愛背景嘅燈係畫死亮住：熄加熱時喺燈罩發光位疊一塊暗色，再將燈光光錐壓暗
-const CUTE_LAMP_OFF = '<defs><radialGradient id="cLampOff" cx=".5" cy=".35" r=".62"><stop offset="0" stop-color="#8a7a9e"/><stop offset=".55" stop-color="#6c5c84"/><stop offset="1" stop-color="#55456c"/></radialGradient>' +
-  '<linearGradient id="cConeOff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c2f5a" stop-opacity=".34"/><stop offset="1" stop-color="#3c2f5a" stop-opacity="0"/></linearGradient></defs>' +
-  '<path d="M572 214 L838 214 L1010 470 L400 470 Z" fill="url(#cConeOff)"/>' +
-  '<path d="M566 196 Q 570 160 600 158 L810 158 Q 840 160 846 196 Q 845 218 706 222 Q 567 218 566 196 Z" fill="url(#cLampOff)"/>' +
-  '<ellipse cx="704" cy="182" rx="40" ry="16" fill="#9d90b0" opacity=".85"/><ellipse cx="692" cy="176" rx="14" ry="5" fill="#c9bfd8" opacity=".7"/>';
+   圖嘅路徑同尺寸、姿勢→蛇圖同位置、便便位、水盆位、背景圖（bg）、額外標籤。
+   可愛畫風四張背景構圖一樣（拱屋洞口、水盆、木屑位置對齊，相差唔夠 2px），所以共用同一套位置參數：
+     箱內日間＋燈開 → tank；箱內日間＋燈熄 → tank-off；箱內夜間＋燈開 → tank-night-on；箱內夜間＋燈熄 → tank-night。
+   熄加熱同燈無關：任何一張背景都只係加一層輕微偏冷色＋「加熱熄咗」文字（見 CSS .rcold／.rcoldtxt）。
+   寫實畫風得一張背景：燈熄 → 背景暗少少；箱內夜間 → 藍紫暗調；熄加熱 → 偏冷＋文字（CSS 疊埋一齊計）。 */
+function skyNight(){ return document.documentElement.getAttribute("data-sky") === "night"; } // 介面主題（只管深淺色）
+const CUTE_BG_ALT = {
+  tank: "貼紙風粉紫色飼養箱：頂部盞燈亮住，左下有個粉白色圓拱躲避屋，中間鋪滿米色木屑，右下有個粉白色水盆，兩邊有藤葉同石頭",
+  "tank-off": "貼紙風飼養箱熄咗燈，成個箱偏暗紫灰：左下有個圓拱躲避屋，中間鋪滿木屑，右下有個水盆，兩邊有藤葉同石頭",
+  "tank-night": "貼紙風深紫色夜晚飼養箱，燈熄咗，背景有月亮同星星：左下有個圓拱躲避屋，中間鋪滿木屑，右下有個水盆，兩邊有藤葉",
+  "tank-night-on": "貼紙風深紫色夜晚飼養箱，頂部盞燈亮住照住木屑，背景有月亮同星星：左下有個圓拱躲避屋，右下有個水盆，兩邊有藤葉"
+};
+// 可愛背景：箱內日夜（遊戲時間）× 燈實際開唔開；同介面日夜模式無關
+function cuteBgName(s){ const on = lightIsOn(s); return tankIsNight() ? (on ? "tank-night-on" : "tank-night") : (on ? "tank" : "tank-off"); }
 const ART = {
   real: {name: "real", src: (n) => "img/real-" + n + ".webp", size: REAL_SIZE, pose: realPose, poop: REAL_POOP,
-    bowl: [1228, 578, 128, 17], lampOff: "", tags: (s) => realTags(s),
-    alt: "寫實飼養箱：左邊有個石拱形躲避屋，中間鋪滿淺色木屑，右下角有個白色水盆，頂部有燈，四周有藤蔓同石頭"},
+    bowl: [1228, 578, 128, 17], tags: (s) => realTags(s),
+    bg: () => "img/real-tank.webp",
+    bgAlt: () => "寫實飼養箱：左邊有個石拱形躲避屋，中間鋪滿淺色木屑，右下角有個白色水盆，頂部有燈，四周有藤蔓同石頭"},
   cute: {name: "cute", src: cuteSrc, size: CUTE_SIZE, pose: cuteScenePose, poop: CUTE_POOP,
-    bowl: [1181, 553, 118, 27], lampOff: CUTE_LAMP_OFF, tags: (s) => (onClimb() ? ["喺攀爬木玩緊"] : []).concat(realTags(s)),
-    alt: "貼紙風粉紫色飼養箱：頂部有盞保溫燈，左下有個粉白色圓拱躲避屋，中間鋪滿米色木屑，右下有個粉白色水盆，兩邊有藤葉同石頭"}
+    bowl: [1181, 553, 118, 27], tags: (s) => (onClimb() ? ["喺攀爬木玩緊"] : []).concat(realTags(s)),
+    bg: (s) => cuteSrc(cuteBgName(s)),
+    bgAlt: (s) => CUTE_BG_ALT[cuteBgName(s)]}
 };
 // 而家用邊套圖片場景：寫實圖載好 → 寫實；否則（揀可愛、寫實載緊或者載入唔到）可愛圖載好 → 可愛；都唔得 → null（用 SVG 箱＋SVG 蛇）
 function sceneKit(){
@@ -1694,8 +1863,10 @@ function renderReal(kit){
   sc.classList.toggle("cute", kit === ART.cute);
   sc.classList.toggle("wait", (kit === ART.cute ? cuteImgs : realImgs) !== "ok");
   sc.classList.toggle("heat-off", !s.heaterOn);
+  sc.classList.toggle("light-off", !lightIsOn(s));
+  sc.classList.toggle("tank-night", tankIsNight());
   sc.classList.toggle("dull", s.phase === "blue");
-  const key = [kit.name, P.img, !!P.hole, !!P.tense, P.tongue || "", !!P.shed, !!P.climb, !!P.sway].join("|");
+  const key = [kit.name, kit.bg(s), P.img, !!P.hole, !!P.tense, P.tongue || "", !!P.shed, !!P.climb, !!P.sway].join("|");
   realTongue = !!P.tongue;
   if (!realTongue) tongueOff();
   if (key !== lastRealKey){
@@ -1706,8 +1877,7 @@ function renderReal(kit){
       if (ti.getAttribute("src") !== src){ tongueOff(); ti.width = ts[0]; ti.height = ts[1]; ti.src = src; }
     }
     sh.hidden = !P.shed;
-    { const bg = sc.querySelector(".rbg"), u = kit.src("tank");
-      if (bg.getAttribute("src") !== u){ bg.src = u; bg.alt = kit.alt; } }
+    swapBg(sc, kit.bg(s), kit.bgAlt(s));
     $("#rHole").hidden = !P.hole;
     $("#rHole").classList.toggle("bk", !!P.black);
     if (P.hole){
@@ -1732,11 +1902,26 @@ function renderReal(kit){
     }
   }
   $("#rMeter").innerHTML = "熱區 <b>" + hotTemp().toFixed(0) + "°C</b><br>濕度 <b>" + Math.round(s.humidity) + "%</b><br>冷區 <b>" + coolTemp().toFixed(0) + "°C</b>";
-  $("#rLayer").innerHTML = (s.heaterOn ? "" : kit.lampOff) + realBowlSVG(s, kit) + realPoopSVG(s, false, kit);
+  $("#rLayer").innerHTML = realBowlSVG(s, kit) + realPoopSVG(s, false, kit);
   const bt = realBowlText(s);
   $("#rBowl").textContent = bt; $("#rBowl").hidden = !bt;
   $("#rTags").innerHTML = kit.tags(s).map(x => "<li>" + esc(x) + "</li>").join("");
   $("#rColdTxt").hidden = s.heaterOn;
+}
+// 換背景圖：圖已經預載好，即刻換 src；舊圖複製一張疊喺上面好快淡出（減少動態、場景收埋就直接換）
+function swapBg(sc, u, alt){
+  const bg = sc.querySelector(".rbg"), old = bg.getAttribute("src");
+  bg.alt = alt;
+  if (old === u) return;
+  sc.querySelectorAll(".rbg-old").forEach(x => x.remove());
+  if (old && !sc.hidden && !sc.classList.contains("wait") && !(reduceMQ && reduceMQ.matches) && !document.documentElement.classList.contains("sky-now")){
+    const o = bg.cloneNode(false);
+    o.className = "rbg-old"; o.alt = ""; o.removeAttribute("id");
+    const done = () => o.remove();
+    o.addEventListener("animationend", done); setTimeout(done, 600);
+    bg.after(o);
+  }
+  bg.src = u;
 }
 /* 吐信：每隔 4–9 秒（隨機）吐一次，每次舌頭出現 0.5–0.7 秒，大約三成機會連吐兩下。
    只喺入咗箱、寫實圖載好、姿勢係盤住先吐；分頁喺背景或者揀咗減少動態就唔吐。
@@ -1773,7 +1958,7 @@ tongueLoop();
 function thumbReal(kit){
   kit = kit || ART.real;
   const s = state, P = kit.pose(s);
-  const cls = "thumb rthumb rs" + (kit === ART.cute ? " cute" : "") + (s.heaterOn ? "" : " heat-off") + (s.phase === "blue" ? " dull" : "");
+  const cls = "thumb rthumb rs" + (kit === ART.cute ? " cute" : "") + (s.heaterOn ? "" : " heat-off") + (lightIsOn(s) ? "" : " light-off") + (tankIsNight() ? " tank-night" : "") + (s.phase === "blue" ? " dull" : "");
   let snake = "";
   if (P.hole){
     const hs = kit.size[P.img];
@@ -1786,8 +1971,8 @@ function thumbReal(kit){
       (P.tense ? '<span class="rsweat" style="' + b.sweat + '">' + $("#rSweat").innerHTML + '</span>' : "");
   }
   return '<span class="' + cls + '" aria-hidden="true">' +
-    '<img class="rbg" src="' + kit.src("tank") + '" width="1400" height="788" alt="" decoding="async">' +
-    '<svg class="rlayer" viewBox="0 0 1400 788" focusable="false">' + (s.heaterOn ? "" : kit.lampOff.replace(/id="c(LampOff|ConeOff)"/g, 'id="c$1-t' + curThumbNo + '"').replace(/url\(#c(LampOff|ConeOff)\)/g, 'url(#c$1-t' + curThumbNo + ')')) +
+    '<img class="rbg" src="' + kit.bg(s) + '" width="1400" height="788" alt="" decoding="async">' +
+    '<svg class="rlayer" viewBox="0 0 1400 788" focusable="false">' +
       realBowlSVG(s, kit) + realPoopSVG(s, true, kit) + '</svg>' +
     snake + '<span class="rcold"></span>' +
     '<span class="rhum">' + Math.round(s.humidity) + '%</span></span>';
@@ -1806,7 +1991,7 @@ function statusLine(){
   if (digesting()) return n + " 肚仔鼓鼓，慢慢消化緊，唔好拎佢起身。";
   if (pose === "explore") return n + " 心情幾好，探起個頭四圍睇吓、吐吓脷。";
   if (s.fullness < 20 || s.hydration < 25) return n + " 有啲無精打采，睇吓下面嘅提示。";
-  return n + " 盤埋一嚿喺暖燈下面，慢慢呼吸，好舒服。";
+  return lightIsOn(s) ? n + " 盤埋一嚿喺燈光下面，慢慢呼吸，好舒服。" : n + " 盤埋一嚿，喺暗暗哋嘅箱入面靜靜休息，慢慢呼吸。";
 }
 function tipsList(){
   const s = state, t = [], hot = hotTemp(), since = sinceFeed();
@@ -1828,6 +2013,8 @@ function tipsList(){
   else if (!t.some(x => x[0] === "warn") && !climbedToday() && !s.hiding && !digesting() && s.phase === "normal" &&
     currentPose() !== "ball" && s.security >= 50) t.push(["", "今日未玩攀爬木：撳「上攀爬木」放條木入去，畀佢爬吓郁吓。"]);
   if (!t.length) t.push(["ok", "一切都好，佢好舒服。可以坐低睇佢呼吸。"]);
+  // 箱內夜晚仲開住燈（設咗長開）：溫和建議（唔扣分、唔影響任何數值）
+  if (tankIsNight() && lightIsOn(s)) t.push(["", "夜晚可以熄燈俾佢休息（燈揀返「自動」或者「長熄」），加熱照開就得。"]);
   return t.slice(0, 5);
 }
 
@@ -1837,6 +2024,7 @@ function renderClock(){
   $("#dayNum").textContent = Math.floor(d);
   const hh = Math.floor((d % 1) * 24), mm = Math.floor((((d % 1) * 24) % 1) * 60);
   $("#gameTime").textContent = "遊戲時間 " + String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+  $("#todTag").textContent = tankIsNight() ? "夜晚" : "日間";
 }
 
 function syncArt(){
@@ -1859,6 +2047,56 @@ function syncStat(){
   $("#statToggle").setAttribute("aria-expanded", open ? "true" : "false");
   $("#statToggle").textContent = open ? "隱藏" : "顯示";
 }
+/* ───────── 日夜模式 ─────────
+   同其他自用工具一樣：自動（按 GMT+8 地區日出日落）→ 日間 → 夜間 循環；記喺介面偏好 theme 欄。
+   計算喺 <head> 嗰段（window.cbpSky，固定每月表，時間一律用 UTC+8）；呢度負責掣、提示同重畫。 */
+const SKY = window.cbpSky || {modes: SKY_MODES, mode: "auto", isNight: () => false, apply: () => false, sun: () => ({rise: "06:00", set: "18:00"})};
+SKY.mode = ui.theme;
+const SKY_LABEL = {auto: "自動（按 GMT+8 地區日出日落）", light: "日間模式", dark: "夜間模式"};
+const SKY_TXT = {auto: "自動", light: "日間", dark: "夜間"};
+const SKY_ICON = {
+  auto: '<circle class="sk-line" cx="12" cy="12" r="8"/><path class="sk-fill" d="M12 4 a8 8 0 0 0 0 16 z"/><path class="sk-line" d="M12 4 v16"/>',
+  light: '<circle class="sk-fill" cx="12" cy="12" r="4.6"/><circle class="sk-line" cx="12" cy="12" r="4.6"/><path class="sk-line" d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/>',
+  dark: '<path class="sk-fill" d="M15.5 3.6a8.6 8.6 0 1 0 4.9 13.6A7 7 0 0 1 15.5 3.6z"/><path class="sk-line" d="M15.5 3.6a8.6 8.6 0 1 0 4.9 13.6A7 7 0 0 1 15.5 3.6z"/>'
+};
+function syncSky(){
+  const m = ui.theme;
+  $("#skyIc").innerHTML = SKY_ICON[m];
+  $("#skyTxt").textContent = SKY_TXT[m];
+  $("#skyBtn").setAttribute("aria-label", "日夜模式：" + SKY_LABEL[m] + (m === "auto" ? "，而家係" + (skyNight() ? "夜間" : "日間") : "") + "。撳一下轉做" + SKY_LABEL[SKY_MODES[(SKY_MODES.indexOf(m) + 1) % 3]]);
+}
+// 重新決定日夜；轉咗就即刻重畫（背景圖已預載，唔會閃）
+function applySky(){
+  SKY.mode = ui.theme;
+  const root = document.documentElement;
+  root.classList.add("sky-now"); // 轉換嗰一刻唔做過場
+  const changed = SKY.apply();
+  if (changed){ lastRealKey = ""; lastSnakeKey = ""; if (started) render(); }
+  syncSky();
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("sky-now")));
+  return changed;
+}
+let toastT = 0;
+function toast(t){
+  const el = $("#skyToast");
+  el.textContent = t; el.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3200);
+}
+function cycleSky(){
+  ui.theme = SKY_MODES[(SKY_MODES.indexOf(ui.theme) + 1) % SKY_MODES.length];
+  saveUi();
+  applySky();
+  let t = SKY_LABEL[ui.theme];
+  if (ui.theme === "auto"){
+    const sun = SKY.sun();
+    t += "・而家係" + (skyNight() ? "夜間" : "日間") + "・今個月日出大約 " + sun.rise + "、日落大約 " + sun.set;
+  }
+  toast(t);
+}
+applySky();
+setInterval(() => { if (ui.theme === "auto") applySky(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) applySky(); });
+
 function render(){
   syncArt();
   renderClock();
@@ -1897,7 +2135,7 @@ function thumbFor(no){
 }
 function thumbSVG(no){
   const s = state, c = snakeColors(), pose = currentPose() === "climb" ? "explore" : currentPose();
-  const lamp = s.heaterOn ? '<path d="M16 3 L56 3 L112 82 L-40 82 Z" fill="#ffad45" opacity="' + (0.1 + (s.heatTarget - 28) * 0.012).toFixed(3) + '"/>' : "";
+  const lamp = lightIsOn(s) ? '<path d="M16 3 L56 3 L112 82 L-40 82 Z" fill="#ffad45" opacity="' + (0.1 + (s.heatTarget - 28) * 0.012).toFixed(3) + '"/>' : "";
   const lvl = s.water / 100, dirt = s.dirt / 100;
   const wcol = "rgb(" + Math.round(143 - 40 * dirt) + "," + Math.round(198 - 80 * dirt) + "," + Math.round(203 - 120 * dirt) + ")";
   let poo = "";
@@ -2004,6 +2242,10 @@ function renderTank(){
   $("#btnSoak").classList.toggle("attn", s.stuckShed);
   // 環境
   $("#heaterToggle").checked = s.heaterOn;
+  $("#lightAuto").checked = s.lightMode === "auto";
+  $("#lightOnR").checked = s.lightMode === "on";
+  $("#lightOffR").checked = s.lightMode === "off";
+  $("#lightNow").textContent = lightNowText(s);
   $("#heatTarget").value = String(s.heatTarget);
   $("#heatTarget").disabled = !s.heaterOn;
   $("#heatOut").textContent = s.heatTarget + "°C";
@@ -2079,7 +2321,14 @@ function bind(){
   $("#btnHold").onclick = () => act("hold");
   $("#btnWeigh").onclick = () => act("weigh");
   $("#btnClimb").onclick = () => act("climb");
-  $("#heaterToggle").onchange = (e) => { state.heaterOn = e.target.checked; say(state.heaterOn ? "開咗加熱墊同保溫燈。" : "熄咗加熱墊同保溫燈——太凍佢會唔安心同冇胃口。"); commit(); };
+  $("#heaterToggle").onchange = (e) => { state.heaterOn = e.target.checked; say(state.heaterOn ? "開咗加熱墊。" : "熄咗加熱墊——太凍佢會唔安心同冇胃口。"); commit(); };
+  // 燈：純粹光暗，只改呢個箱嘅 lightMode，唔郁任何數值（自動隨時間開熄唔係玩家動作，唔寫日誌）
+  ["lightAuto", "lightOnR", "lightOffR"].forEach(id => $("#" + id).onchange = (e) => {
+    if (!e.target.checked || LIGHT_MODES.indexOf(e.target.value) < 0) return;
+    state.lightMode = e.target.value;
+    say(state.lightMode === "auto" ? "燈改咗做自動：日間開、夜晚熄。" : state.lightMode === "on" ? "燈改咗做長開。" : "燈改咗做長熄，加熱照舊。");
+    commit();
+  });
   $("#heatTarget").oninput = (e) => { state.heatTarget = Number(e.target.value); $("#heatOut").textContent = state.heatTarget + "°C"; renderScene(); };
   $("#heatTarget").onchange = () => { say("溫控器設定熱區 " + state.heatTarget + "°C。"); commit(); };
   $("#saveName").onclick = () => {
@@ -2091,6 +2340,7 @@ function bind(){
   $("#snakeName").onkeydown = (e) => { if (e.key === "Enter"){ e.preventDefault(); $("#saveName").click(); } };
   ["eyeBlue", "eyeBlack"].forEach(id => $("#" + id).onchange = (e) => { if (e.target.checked){ state.eye = e.target.value; lastSnakeKey = ""; commit(); } });
   $("#statToggle").onclick = () => { ui.statOpen = !ui.statOpen; saveUi(); syncStat(); };
+  $("#skyBtn").onclick = cycleSky;
   $("#artBtnReal").onclick = () => setArt("real");
   $("#artBtnCute").onclick = () => setArt("cute");
   ["artReal", "artCute"].forEach(id => $("#" + id).onchange = (e) => { if (e.target.checked) setArt(e.target.value); });
@@ -2099,6 +2349,9 @@ function bind(){
   const ff = () => { advance(1); eachSnake(() => say("（測試）快轉咗一日。")); commit(); };
   $("#ffBtn").onclick = ff;
   $("#ffRoomBtn").onclick = ff;
+  const ffHalf = () => { advance(0.5); eachSnake(() => say("（測試）快轉咗半日。")); commit(); };
+  $("#ffHalfBtn").onclick = ffHalf;
+  $("#ffHalfRoomBtn").onclick = ffHalf;
   $("#newSnakeBtn").onclick = openNewSnake;
   $("#dlgBack").addEventListener("click", (e) => { if (e.target === $("#dlgBack")) closeDialog(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#dlgBack").classList.contains("open")) closeDialog(); });
