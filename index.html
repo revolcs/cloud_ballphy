@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>雲養球蟒</title>
 <meta name="claude:search" content="一個手機都玩得順手嘅療癒網頁小遊戲，喺網上「雲養」全身純白、藍眼或黑眼嘅 BEL 白化球蟒，最多 6 個飼養箱，蛇房一格一個箱，一眼睇到邊條肚餓、要清潔、要換水、蛻皮要噴水或者緊張。入箱可以解凍鼠仔餵食、換水、清便便、調溫控器、噴水、泡澡、摸摸上手、量體重、放攀爬木，經歷蛻皮週期，每箱有自己嘅成長紀錄同日誌。介面係糖果貼紙風（粉紅底、白色卡、深紫粗框立體按鈕）；飼養箱可以喺寫實相片風（暖光日光箱）同可愛貼紙風（粉紫色卡通箱配 Q 版蛇貼紙）之間切換，蛇會盤住、探頭、霧眼、縮成球、匿入躲避屋。進度存喺本機，亦可以同步去私人 GitHub 倉庫換機接住玩。">
+<!-- 自用頁面：叫搜尋引擎唔好收錄、唔好跟連結 -->
+<meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;600;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -78,6 +80,7 @@ a{color:var(--ink)}
 .btn.quiet:active{transform:translateY(2px)}
 .btn:disabled{cursor:progress;opacity:.7}
 .note{font-size:.82rem;color:var(--ink-2)}
+.ver{margin:18px 0 4px;text-align:right;font-variant-numeric:tabular-nums}
 
 /* ── 返回蛇房 ── */
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;margin:0 0 12px;
@@ -680,6 +683,8 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
     </div>
   </div>
   </div>
+  <!-- 版本標記：每次推新版都要改呢行，等玩家一眼睇到自己開緊邊個版本（舊版快取嘅時候好有用） -->
+  <p class="note ver" id="verTag">版本 2026-12-14c</p>
 </main>
 
 <div class="dlg-back" id="dlgBack">
