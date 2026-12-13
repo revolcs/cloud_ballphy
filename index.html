@@ -195,6 +195,9 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--lav-ink);height:32px}
 .log-grp + .log-grp{margin-top:8px;padding-top:8px;border-top:2px solid var(--line)}
 .log-grp h3{font-size:.95rem;font-weight:900;color:var(--ink);margin:2px 0 2px}
 .log-grp li:last-child{border-bottom:0}
+/* 顯示最近 20 條：日誌區自己上下捲動（頁面唔會變到好長），可以用鍵盤聚焦後用方向鍵捲 */
+#log{max-height:22rem;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2px 10px 2px 2px;border-radius:var(--r-sm)}
+#log:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 /* ── 摺疊區（成長紀錄、設定、GitHub 同步：安靜啲） ── */
 details{margin-top:14px;padding:2px 14px;background:var(--soft);border:var(--edge);border-radius:var(--r-md)}
@@ -369,6 +372,8 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 .rs.cute .rsnake{animation-name:cbreathe}
 .rs.cute .rsnake img{filter:drop-shadow(0 2px 3px rgba(88,62,120,.22))}
 .rs.cute .rsnake.sway img{animation:csway 6s ease-in-out infinite;transform-origin:50% 100%}
+/* 可愛攀爬木（蛇連樹枝一張圖）：同寫實爬木圖一樣，整張圖好輕微咁呼吸（縮圖唔郁） */
+.rs.cute:not(.rthumb) .rsnake.climb{animation-name:rclimb;animation-duration:4.6s;transform-origin:50% 100%}
 .rs.cute .rsnake .rtongue{display:none}
 .rs.cute .rshadow{background:radial-gradient(closest-side,rgba(92,74,124,.56),rgba(92,74,124,.3) 55%,rgba(92,74,124,0));filter:blur(2px)}
 .rs.cute .rhole{left:16.143%;top:58.376%;width:12%;height:15.863%;
@@ -622,7 +627,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 
       <section class="sec" aria-labelledby="hLog" style="margin-top:22px">
         <h2 id="hLog">飼養日誌</h2>
-        <div id="log"></div>
+        <div id="log" role="region" tabindex="0" aria-label="飼養日誌，最近 20 條，可以上下捲動"></div>
       </section>
 
       <details class="rec" id="recBox" style="margin-top:18px">
@@ -773,12 +778,12 @@ function artFallback(){
 }
 preloadReal(); // 開頁就預載，唔使等遊戲開始
 
-/* 可愛畫風嘅圖（cute-tank 背景＋八張貼紙蛇）：同寫實圖分開記錄（寫實壞咗唔代表可愛壞咗，反之亦然）。
-   wait = 載入緊（先用程式畫嘅 SVG 箱＋SVG 蛇頂住）；ok = 九張都載好 → 整個換成圖片場景；
+/* 可愛畫風嘅圖（cute-tank 背景＋八張貼紙蛇＋兩張藍眼蛇連攀爬木）：同寫實圖分開記錄（寫實壞咗唔代表可愛壞咗，反之亦然）。
+   wait = 載入緊（先用程式畫嘅 SVG 箱＋SVG 蛇頂住）；ok = 全部都載好 → 整個換成圖片場景；
    fail = 有一張載入唔到 → 可愛畫風整個用返 SVG 箱＋SVG 蛇（唔會圖箱配 SVG 蛇，亦唔會 SVG 箱配破圖）。 */
-const CUTE_IMGS = ["tank", "coil", "peek", "foggy", "coil-black", "peek-black", "ball", "shed", "shed-black"];
+const CUTE_IMGS = ["tank", "coil", "peek", "foggy", "coil-black", "peek-black", "ball", "shed", "shed-black", "climb-a", "climb-b"];
 const CUTE_SIZE = {tank: [1400, 788], coil: [900, 729], peek: [900, 841], foggy: [900, 723], "coil-black": [900, 730],
-  "peek-black": [900, 840], ball: [900, 756], shed: [900, 724], "shed-black": [900, 720]};
+  "peek-black": [900, 840], ball: [900, 756], shed: [900, 724], "shed-black": [900, 720], "climb-a": [900, 592], "climb-b": [900, 599]};
 let cuteImgs = "wait";
 const cuteKeep = [];
 function cuteSrc(n){ return "img/cute-" + n + ".webp"; }
@@ -1454,13 +1459,14 @@ function renderSnake(){
 
 /* ───────── 可愛畫風：cute-tank 背景＋貼紙蛇圖 ─────────
    同寫實畫風共用同一個 .rs 圖片場景（#realScene）同一套疊加資訊，只係換背景、蛇圖同位置參數（見下面 ART）。
-   姿勢：平時／回清 → coil；探頭、攀爬木（冇爬木圖，加標籤）→ peek；霧眼 → foggy（藍眼黑眼共用）；
+   姿勢：平時／回清 → coil；探頭 → peek；攀爬木：藍眼 → climb-a／climb-b（蛇同樹枝同一張圖，按嗰次放木嘅遊戲日單雙數輪流），黑眼（冇爬木圖）→ peek-black＋標籤；霧眼 → foggy（藍眼黑眼共用）；
    盤住而有殘皮 → shed；緊張 → 藍眼 ball（圖入面已有汗滴）／黑眼用 coil-black 縮細＋汗滴標記（ball 露出藍眼，唔啱黑眼）；
    躲避屋 → 盤住圖縮細塞喺圓拱洞口，用洞口形狀遮罩，上面加少少陰影。黑眼用 -black 嗰套。 */
 function cutePose(s){
   const p = currentPose(), bk = s.eye === "black" ? "-black" : "";
   if (p === "hide") return {img: "coil" + bk, pos: "hole", hole: true};
-  if (p === "climb") return {img: "peek" + bk, pos: "peek"}; // 攀爬木：用探頭圖＋左上角標籤
+  // 攀爬木：藍眼用蛇連樹枝圖，climbLast（嗰次放木嘅遊戲日）雙數用 a、單數用 b，同一次玩唔會中途換圖；黑眼冇爬木圖，照舊探頭圖＋左上角標籤
+  if (p === "climb") return bk ? {img: "peek-black", pos: "peek"} : {img: "climb-" + (Math.abs(Math.floor(s.climbLast)) % 2 ? "b" : "a"), pos: "climb", climb: true};
   if (p === "ball") return bk ? {img: "coil-black", pos: "tense", sweat: true} : {img: "ball", pos: "ball"};
   if (s.phase === "blue") return {img: "foggy", pos: "coil"};
   if (p === "explore") return {img: "peek" + bk, pos: "peek", sway: true};
@@ -1476,7 +1482,8 @@ const CUTE_SPOS = {
   shed:  Object.assign({cx: 54, by: 90, wp: 24.2}, CUTE_SHADOW),
   peek:  Object.assign({cx: 54, by: 90, wp: 21.7}, CUTE_SHADOW),
   ball:  Object.assign({cx: 54, by: 90, wp: 20.7}, CUTE_SHADOW),
-  tense: Object.assign({cx: 54, by: 90, wp: 19.9, swx: 0.86, swy: 0.02}, CUTE_SHADOW)  // 黑眼緊張：盤住圖縮細少少
+  tense: Object.assign({cx: 54, by: 90, wp: 19.9, swx: 0.86, swy: 0.02}, CUTE_SHADOW),  // 黑眼緊張：盤住圖縮細少少
+  climb: {cx: 54, by: 91, wp: 40, sx: 0, sw: 0.8, st: 5, sh: 7.5}  // 蛇連樹枝：放喺圓拱屋同水盆之間，影墊喺樹枝貼地嗰段
 };
 const CUTE_ALT = {
   coil: "Q 版白色藍眼球蟒貼紙，盤埋一嚿伸住條脷",
@@ -1489,12 +1496,14 @@ const CUTE_ALT = {
   shed: "Q 版白色藍眼球蟒貼紙，身上仲黐住少少舊皮",
   "shed-black": "Q 版白色黑眼球蟒貼紙，身上仲黐住少少舊皮",
   hole: "Q 版白色球蟒貼紙縮喺圓拱躲避屋洞口入面休息",
-  climb: "Q 版白色球蟒貼紙抬高個頭，喺攀爬木玩緊"
+  climb: "Q 版白色球蟒貼紙抬高個頭，喺攀爬木玩緊",
+  "climb-a": "Q 版白色藍眼球蟒貼紙盤喺一條有葉嘅攀爬木上面，伸住條脷",
+  "climb-b": "Q 版白色藍眼球蟒貼紙伸長身體繞住一條有葉有青苔嘅攀爬木，伸住條脷"
 };
 function cuteScenePose(s){
   const c = cutePose(s), p = currentPose();
-  return {img: c.img, pos: CUTE_SPOS[c.pos] || CUTE_SPOS.coil, k: 1, hole: !!c.hole, tense: !!c.sweat, sway: !!c.sway,
-    alt: c.hole ? CUTE_ALT.hole : p === "climb" ? CUTE_ALT.climb : c.sweat ? CUTE_ALT.tense : CUTE_ALT[c.img]};
+  return {img: c.img, pos: CUTE_SPOS[c.pos] || CUTE_SPOS.coil, k: 1, hole: !!c.hole, tense: !!c.sweat, sway: !!c.sway, climb: !!c.climb,
+    alt: c.hole ? CUTE_ALT.hole : c.climb ? CUTE_ALT[c.img] : p === "climb" ? CUTE_ALT.climb : c.sweat ? CUTE_ALT.tense : CUTE_ALT[c.img]};
 }
 // 木屑上面固定嘅便便位置（避開蛇、圓拱屋同水盆）
 const CUTE_POOP = [[492, 672], [962, 655], [232, 702], [458, 716]];
@@ -2008,9 +2017,9 @@ function renderTank(){
   $("#statSum").classList.toggle("low", lowNames.length > 0);
   syncStat();
   $("#tips").innerHTML = tipsList().map(x => '<li class="' + x[0] + '">' + esc(x[1]) + "</li>").join("");
-  // 日誌按遊戲日分組（次序照舊：最新喺上面）；冇日數嘅舊資料歸入「較早」
+  // 日誌按遊戲日分組（次序照舊：最新喺上面）；冇日數嘅舊資料歸入「較早」。顯示最近 20 條，組數唔設上限（標題 id 按組次序 logDay0、logDay1…，每組唯一）
   const groups = [];
-  s.msgs.slice(-6).reverse().forEach(m => {
+  s.msgs.slice(-20).reverse().forEach(m => {
     const ok = typeof m.d === "number" && isFinite(m.d), key = ok ? Math.floor(m.d) : "old";
     let g = groups[groups.length - 1];
     if (!g || g.key !== key){ g = {key, items: []}; groups.push(g); }
