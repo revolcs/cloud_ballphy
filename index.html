@@ -290,9 +290,15 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 .rs .rbg{inset:0;width:100%;height:100%;display:block;transition:filter 1s}
 .rs.wait img{opacity:0}
 .rs .rlayer{inset:0;width:100%;height:100%;display:block}
-.rs .rsnake{display:block;z-index:2}
-.rs .rsnake img{display:block;width:100%;height:auto;animation:rbreathe 4.2s ease-in-out infinite;transform-origin:50% 96%;transition:filter 1s;
+/* 呼吸放喺外框：底圖、吐信圖、殘皮圖一齊郁，永遠對齊 */
+.rs .rsnake{display:block;z-index:2;animation:rbreathe 4.2s ease-in-out infinite;transform-origin:50% 96%}
+.rs .rsnake img{display:block;width:100%;height:auto;transition:filter 1s;
   filter:sepia(.14) brightness(.97) drop-shadow(0 3px 4px rgba(70,40,15,.35))}
+/* 吐信：同底圖一樣大、疊喺同一位置，只剪出個頭附近嗰格（其他位同底圖一樣），用透明度切換，唔換 src */
+.rs .rsnake .rtongue{position:absolute;left:0;top:0;opacity:0;transition:opacity .09s linear,filter 1s;clip-path:inset(61% 12% 28.5% 79%);pointer-events:none}
+.rs:not(.wait) .rsnake .rtongue.on{opacity:1}
+/* 殘皮：透明圖，同底圖同大小同位置 */
+.rs .rsnake .rshed{position:absolute;left:0;top:0;pointer-events:none}
 @keyframes rbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.022)}}
 .rs .rshadow{z-index:1;height:9%;border-radius:50%;
   background:radial-gradient(closest-side,rgba(48,26,10,.78),rgba(48,26,10,.42) 55%,rgba(48,26,10,0));filter:blur(2px)}
@@ -330,7 +336,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
 .rs .rsweat{z-index:5;width:3.2%;animation:bob 1.4s ease-in-out infinite}
 .rs .rsweat svg{display:block;width:100%;height:auto}
 /* 蛇房縮圖 */
-.rthumb .rsnake img,.rthumb .rhole img{animation:none}
+.rthumb .rsnake,.rthumb .rhole img{animation:none}
 .rthumb .rhum{top:5%;right:3%;z-index:5;font-size:.62rem;font-weight:800;line-height:1.2;padding:0 5px;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:999px}
 .rthumb .rsweat{width:5%}
 
@@ -490,7 +496,7 @@ details[open] > summary::after{content:"－";background:var(--lemon)}
           <img class="rbg" src="img/real-tank.webp" width="1400" height="788" decoding="async" alt="寫實飼養箱：左邊有個石拱形躲避屋，中間鋪滿淺色木屑，右下角有個白色水盆，頂部有燈，四周有藤蔓同石頭">
           <svg class="rlayer" id="rLayer" viewBox="0 0 1400 788" aria-hidden="true" focusable="false"></svg>
           <span class="rshadow" id="rShadow"></span>
-          <span class="rsnake" id="rSnake"><img id="rSnakeImg" src="img/real-coil.webp" width="900" height="573" decoding="async" alt="白色藍眼球蟒盤埋一嚿"></span>
+          <span class="rsnake" id="rSnake"><img id="rSnakeImg" src="img/real-coil.webp" width="900" height="573" decoding="async" alt="白色藍眼球蟒盤埋一嚿"><img class="rtongue" id="rTongueImg" src="img/real-coil-tongue.webp" width="900" height="573" decoding="async" alt=""><img class="rshed" id="rShedImg" src="img/real-shed-overlay.webp" width="900" height="573" decoding="async" alt="" hidden></span>
           <span class="rhole" id="rHole" hidden><img id="rHoleImg" src="img/real-rest.webp" width="900" height="730" decoding="async" alt="白色球蟒縮喺石屋洞口入面休息，探出個頭"></span>
           <span class="rsweat" id="rSweat" hidden><svg viewBox="0 0 12 18" aria-hidden="true" focusable="false"><path d="M6 1 q 6 9 4.5 12.5 q -1.6 3.5 -4.5 3.5 q -2.9 0 -4.5 -3.5 q -1.5 -3.5 4.5 -12.5 z" fill="#8fc6cb" stroke="#e8f6f8" stroke-width="1"/><ellipse cx="4.4" cy="11.5" rx="1.2" ry="2" fill="#fff" opacity=".8"/></svg></span>
           <span class="rcold" aria-hidden="true"></span>
@@ -632,9 +638,11 @@ let started = false;
 /* ───────── 畫風（顯示偏好） ─────────
    全部箱共用，存喺獨立嘅 UI_KEY：唔入遊戲存檔（SAVE_KEY），亦唔會隨 GitHub 同步上傳。 */
 const UI_KEY = "cloud-ball-python-ui-v1";
-const REAL_IMGS = ["tank", "coil", "peek", "foggy", "rest", "ball", "coil-black", "peek-black", "foggy-black"];
+const REAL_IMGS = ["tank", "coil", "peek", "foggy", "rest", "ball", "coil-black", "peek-black", "foggy-black",
+  "coil-tongue", "coil-black-tongue", "coil-fed", "shed-overlay"];
 const REAL_SIZE = {tank: [1400, 788], coil: [900, 573], peek: [900, 708], foggy: [900, 654], rest: [900, 730],
-  ball: [900, 716], "coil-black": [900, 561], "peek-black": [900, 684], "foggy-black": [900, 590]};
+  ball: [900, 716], "coil-black": [900, 561], "peek-black": [900, 684], "foggy-black": [900, 590],
+  "coil-tongue": [900, 573], "coil-black-tongue": [900, 561], "coil-fed": [900, 573], "shed-overlay": [900, 573]};
 let ui = readUi();
 let realImgs = "wait"; // wait = 載入緊（先用可愛畫風頂住）；ok = 全部圖都載入咗；fail = 有圖載入唔到 → 退回可愛畫風
 const realKeep = [];
@@ -1316,8 +1324,11 @@ const REAL_POS = {
   ball:  {cx: 60, by: 87, wp: 22.1},   // 縮成球比盤住細少少（闊度約 86%）
   "coil-black":  {cx: 60, by: 87, wp: 25.7},
   "peek-black":  {cx: 60, by: 87, wp: 25.7},
-  "foggy-black": {cx: 60, by: 87, wp: 25.7}
+  "foggy-black": {cx: 60, by: 87, wp: 25.7},
+  "coil-fed":    {cx: 60, by: 87, wp: 25.7}   // 同 coil 對位，只係個肚微微鼓起
 };
+// 盤住先有嘅細節：吐信（coil／coil-black 各有一張加咗舌頭嘅圖，像素對位）、食飽（得藍眼）、殘皮疊圖
+const SHED_ON_BLACK = true; // 殘皮透明圖疊落黑眼盤住圖：試過完全落喺蛇身上
 const REAL_ALT = {
   coil: "白色藍眼球蟒盤埋一嚿",
   peek: "白色藍眼球蟒身體盤住，抬高個頭探吓",
@@ -1325,6 +1336,7 @@ const REAL_ALT = {
   "coil-black": "白色黑眼球蟒盤埋一嚿",
   "peek-black": "白色黑眼球蟒身體盤住，抬高個頭探吓",
   "foggy-black": "白色黑眼球蟒盤住，兩隻眼灰濛濛，準備蛻皮",
+  "coil-fed": "白色藍眼球蟒盤埋一嚿，個肚微微鼓起，消化緊",
   tense: "白色球蟒縮成一個球，個頭收埋喺身體中間，有啲緊張",
   rest: "白色球蟒縮喺石屋洞口入面休息，探出個頭",
   restBlack: "白色黑眼球蟒盤埋喺石屋洞口入面休息"
@@ -1338,8 +1350,14 @@ function realPose(s){
   if (p === "ball") return Object.assign(pick("ball"), {tense: true, alt: REAL_ALT.tense});
   if (s.phase === "blue") return pick("foggy" + bk);
   if (p === "explore") return pick("peek" + bk);
-  return pick("coil" + bk);
+  const fed = !bk && realFed(s);
+  return Object.assign(pick(fed ? "coil-fed" : "coil" + bk), {
+    tongue: "coil" + bk + "-tongue",
+    shed: !!s.stuckShed && (!bk || SHED_ON_BLACK)
+  });
 }
+// 消化中（同標籤同一個判斷）
+function realFed(s){ return digesting() && s.feedLog.length && s.feedLog[s.feedLog.length - 1].ok; }
 // 回傳蛇、影、汗滴嘅 inline style（百分比）
 function realBox(P){
   const sz = REAL_SIZE[P.img];
@@ -1381,7 +1399,7 @@ function realBowlText(s){
 }
 function realTags(s){
   const t = [];
-  if (digesting() && s.feedLog.length && s.feedLog[s.feedLog.length - 1].ok) t.push("消化中");
+  if (realFed(s)) t.push("消化中");
   if (s.stuckShed) t.push("有殘皮");
   if (s.phase === "blue") t.push("蛻皮前・眼霧");
   if (s.phase === "clear") t.push("眼已回清・就嚟蛻皮");
@@ -1395,9 +1413,17 @@ function renderReal(){
   sc.classList.toggle("wait", realImgs !== "ok");
   sc.classList.toggle("heat-off", !s.heaterOn);
   sc.classList.toggle("dull", s.phase === "blue");
-  const key = [P.img, !!P.hole, !!P.tense].join("|");
+  const key = [P.img, !!P.hole, !!P.tense, P.tongue || "", !!P.shed].join("|");
+  realTongue = !!P.tongue;
+  if (!realTongue) tongueOff();
   if (key !== lastRealKey){
     lastRealKey = key;
+    const ti = $("#rTongueImg"), sh = $("#rShedImg");
+    if (P.tongue){
+      const ts = REAL_SIZE[P.tongue], src = "img/real-" + P.tongue + ".webp";
+      if (ti.getAttribute("src") !== src){ tongueOff(); ti.width = ts[0]; ti.height = ts[1]; ti.src = src; }
+    }
+    sh.hidden = !P.shed;
     $("#rHole").hidden = !P.hole;
     $("#rHole").classList.toggle("bk", !!P.black);
     if (P.hole){
@@ -1426,6 +1452,37 @@ function renderReal(){
   $("#rTags").innerHTML = realTags(s).map(x => "<li>" + esc(x) + "</li>").join("");
   $("#rColdTxt").hidden = s.heaterOn;
 }
+/* 吐信：每隔 4–9 秒（隨機）吐一次，每次舌頭出現 0.5–0.7 秒，大約三成機會連吐兩下。
+   只喺入咗箱、寫實圖載好、姿勢係盤住先吐；分頁喺背景或者揀咗減少動態就唔吐。
+   消化期照吐：舌頭圖只剪出個頭附近，唔會遮住食飽圖嘅肚。 */
+let realTongue = false, tongueT = 0;
+const reduceMQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+function tongueCan(){
+  return started && !!curNo && realTongue && realImgs === "ok" && !$("#realScene").hidden &&
+    !document.hidden && !(reduceMQ && reduceMQ.matches);
+}
+function tongueOff(){ const t = $("#rTongueImg"); if (t) t.classList.remove("on"); }
+function tongueLoop(){
+  clearTimeout(tongueT);
+  if (document.hidden) return; // 返嚟前台再開始
+  tongueT = setTimeout(tongueFlick, 4000 + Math.random() * 5000);
+}
+function tongueFlick(){
+  if (!tongueCan()){ tongueOff(); tongueLoop(); return; }
+  const t = $("#rTongueImg"), twice = Math.random() < 0.3;
+  t.classList.add("on");
+  tongueT = setTimeout(() => {
+    tongueOff();
+    if (!twice){ tongueLoop(); return; }
+    tongueT = setTimeout(() => {
+      if (!tongueCan()){ tongueLoop(); return; }
+      t.classList.add("on");
+      tongueT = setTimeout(() => { tongueOff(); tongueLoop(); }, 400 + Math.random() * 200);
+    }, 220);
+  }, 500 + Math.random() * 200);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden){ clearTimeout(tongueT); tongueOff(); } else tongueLoop(); });
+tongueLoop();
 // 蛇房縮圖（寫實）：同一套百分比位置，縮細版
 function thumbReal(){
   const s = state, P = realPose(s);
@@ -1437,7 +1494,8 @@ function thumbReal(){
   } else {
     const b = realBox(P), sz = REAL_SIZE[P.img];
     snake = '<span class="rshadow" style="' + b.shadow + '"></span>' +
-      '<span class="rsnake" style="' + b.snake + '"><img src="img/real-' + P.img + '.webp" width="' + sz[0] + '" height="' + sz[1] + '" alt="" decoding="async"></span>' +
+      '<span class="rsnake" style="' + b.snake + '"><img src="img/real-' + P.img + '.webp" width="' + sz[0] + '" height="' + sz[1] + '" alt="" decoding="async">' +
+        (P.shed ? '<img class="rshed" src="img/real-shed-overlay.webp" width="900" height="573" alt="" decoding="async">' : "") + '</span>' +
       (P.tense ? '<span class="rsweat" style="' + b.sweat + '">' + $("#rSweat").innerHTML + '</span>' : "");
   }
   return '<span class="' + cls + '" aria-hidden="true">' +
