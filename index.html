@@ -392,7 +392,7 @@ details[open] > summary::after{content:"－";background:var(--lemon);color:var(-
 .gh-cmp li{padding:2px 0;border-top:2px dotted var(--line)}
 
 /* ── 寫實畫風：相片飼養箱＋疊加資訊 ──
-   座標全部用百分比，對應 real-tank.webp（1400×788）：石洞口約 x 340–480 / y 512–585，木屑地面 y 600–700，水盆 x 1080–1375 / y 555–670 */
+   座標全部用百分比，對應 real-tank.webp（1400×788；夜晚熄燈圖 real-tank-night.webp 構圖一樣，共用）：石洞口約 x 340–480 / y 512–585，木屑地面 y 600–700，水盆 x 1080–1375 / y 555–670 */
 .rs{position:relative;display:block;aspect-ratio:1400/788;overflow:hidden;background:var(--box-sand);isolation:isolate}
 .rs > *{position:absolute}
 .rs .rbg{inset:0;width:100%;height:100%;display:block;transition:filter 1s;
@@ -440,6 +440,19 @@ details[open] > summary::after{content:"－";background:var(--lemon);color:var(-
 .rs.heat-off .rcold{opacity:1}
 .rs.heat-off .rsnake img{filter:brightness(.82) saturate(.6) drop-shadow(0 3px 4px rgba(20,20,30,.4))}
 .rs.heat-off.dull .rsnake img{filter:brightness(.78) grayscale(.45) drop-shadow(0 3px 4px rgba(20,20,30,.4))}
+/* 寫實箱「箱內夜間＋燈熄」用夜晚圖（real-tank-night.webp，構圖同日間圖一樣）：圖本身已經係夜晚熄燈，
+   所以唔再疊藍紫暗調同熄燈變暗；熄加熱嗰層偏冷色好輕。蛇圖（盤住、吐信、殘皮、洞口、爬木）壓暗少少再偏藍，配返夜色 */
+.rs.tank-dark:not(.cute)::before{content:none}
+.rs.tank-dark:not(.cute){--bn:1;--sn:1;--bl:1}
+.rs.tank-dark.heat-off{--bh:.95;--sh:.85}
+.rs.tank-dark .rcold{background:linear-gradient(to bottom,rgba(80,120,180,.14),rgba(60,90,150,.18))}
+.rs.tank-dark .rsnake img{filter:url(#rNightTint) drop-shadow(0 3px 4px rgba(8,12,28,.45))}
+.rs.tank-dark.dull .rsnake img{filter:grayscale(.35) contrast(.94) url(#rNightTint) brightness(.96) drop-shadow(0 3px 4px rgba(8,12,28,.45))}
+.rs.tank-dark.heat-off .rsnake img{filter:saturate(.7) url(#rNightTint) brightness(.95) drop-shadow(0 3px 4px rgba(8,12,28,.45))}
+.rs.tank-dark.heat-off.dull .rsnake img{filter:grayscale(.45) url(#rNightTint) brightness(.93) drop-shadow(0 3px 4px rgba(8,12,28,.45))}
+.rs.tank-dark .rhole img{filter:url(#rNightTint) brightness(.94)}
+.rs.tank-dark.dull .rhole img{filter:grayscale(.4) url(#rNightTint) brightness(.9)}
+.rs.tank-dark .rshadow{background:radial-gradient(closest-side,rgba(6,10,24,.72),rgba(6,10,24,.38) 55%,rgba(6,10,24,0))}
 .rs .rmist{inset:0;z-index:4;pointer-events:none;opacity:0;
   background:radial-gradient(40% 30% at 25% 30%,rgba(235,245,248,.75),transparent 70%),radial-gradient(45% 32% at 62% 45%,rgba(235,245,248,.7),transparent 70%),
     radial-gradient(35% 28% at 85% 25%,rgba(235,245,248,.65),transparent 70%),linear-gradient(rgba(225,238,242,.28),rgba(225,238,242,.12))}
@@ -704,6 +717,8 @@ details[open] > summary::after{content:"－";background:var(--lemon);color:var(-
           <p class="rbowl" id="rBowl" hidden></p>
           <p class="rcoldtxt" id="rColdTxt" hidden>加熱熄咗，箱入面凍冰冰</p>
         </div>
+        <!-- 寫實夜晚熄燈圖用嘅蛇圖濾鏡：RGB 各自乘細（R .64／G .69／B .8，≈ 亮度 .7、偏少少藍），唔轉色相，木頭葉仔顏色唔會變 -->
+        <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><filter id="rNightTint" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".64 0 0 0 0  0 .69 0 0 0  0 0 .8 0 0  0 0 0 1 0"/></filter></svg>
         <p class="art-wait" id="artWait" hidden>寫實圖載入緊…</p>
         <div class="cute-tags" id="cuteTags"><p class="climb-tag" id="cuteClimbTag" hidden>喺攀爬木玩緊</p><p class="climb-tag" id="cuteShedTag" hidden>有殘皮</p><p class="climb-tag" id="cuteFedTag" hidden>消化中</p></div>
         </div>
@@ -721,8 +736,8 @@ details[open] > summary::after{content:"－";background:var(--lemon);color:var(-
           <button class="act" id="btnWater" type="button"><span class="l">換水</span><span class="h" id="hWater">水盆</span></button>
           <button class="act" id="btnClean" type="button"><span class="l">清潔</span><span class="h" id="hClean">執便便</span></button>
           <button class="act" id="btnSpray" type="button"><span class="l">噴水</span><span class="h">濕度 +10%</span></button>
-          <button class="act" id="btnTouch" type="button"><span class="l">摸摸</span><span class="h">輕輕掃背</span></button>
-          <button class="act" id="btnHold" type="button"><span class="l">上手</span><span class="h">放上手玩</span></button>
+          <button class="act" id="btnTouch" type="button"><span class="l">摸摸</span><span class="h" id="hTouch">輕輕掃背</span></button>
+          <button class="act" id="btnHold" type="button"><span class="l">上手</span><span class="h" id="hHold">放上手玩</span></button>
           <button class="act" id="btnSoak" type="button"><span class="l">泡澡</span><span class="h">暖水浸</span></button>
           <button class="act" id="btnWeigh" type="button"><span class="l">量體重</span><span class="h" id="hWeigh">--</span></button>
           <button class="act" id="btnClimb" type="button"><span class="l">上攀爬木</span><span class="h" id="hClimb">放木俾佢爬</span></button>
@@ -823,7 +838,7 @@ details[open] > summary::after{content:"－";background:var(--lemon);color:var(-
   </div>
   </div>
   <!-- 版本標記：每次推新版都要改呢行，等玩家一眼睇到自己開緊邊個版本（舊版快取嘅時候好有用） -->
-  <p class="note ver" id="verTag">版本 2026-12-14d</p>
+  <p class="note ver" id="verTag">版本 2026-12-14e</p>
 </main>
 <p class="toast" id="skyToast" role="status" aria-live="polite" hidden></p>
 
@@ -856,9 +871,9 @@ let started = false;
    全部箱共用，存喺獨立嘅 UI_KEY：唔入遊戲存檔（SAVE_KEY），亦唔會隨 GitHub 同步上傳。 */
 const UI_KEY = "cloud-ball-python-ui-v1";
 const SKY_MODES = ["auto", "light", "dark"];
-const REAL_IMGS = ["tank", "coil", "peek", "foggy", "rest", "ball", "coil-black", "peek-black", "foggy-black",
+const REAL_IMGS = ["tank", "tank-night", "coil", "peek", "foggy", "rest", "ball", "coil-black", "peek-black", "foggy-black",
   "coil-tongue", "coil-black-tongue", "coil-fed", "shed-overlay", "climb", "climb-black"];
-const REAL_SIZE = {tank: [1400, 788], coil: [900, 573], peek: [900, 708], foggy: [900, 654], rest: [900, 730],
+const REAL_SIZE = {tank: [1400, 788], "tank-night": [1400, 788], coil: [900, 573], peek: [900, 708], foggy: [900, 654], rest: [900, 730],
   ball: [900, 716], "coil-black": [900, 561], "peek-black": [900, 684], "foggy-black": [900, 590],
   "coil-tongue": [900, 573], "coil-black-tongue": [900, 561], "coil-fed": [900, 573], "shed-overlay": [900, 573],
   climb: [900, 376], "climb-black": [900, 428]};
@@ -1188,6 +1203,8 @@ function step(dt){
 const CLIMB_DAYS = 0.25; // 喺木上面玩大約 0.25 個遊戲日（現實約 30 分鐘）
 function onClimb(){ return state.climbUntil > state.day; }
 function climbedToday(){ return Math.floor(state.climbLast) === Math.floor(state.day); }
+// 同一個遊戲日（第 N 日）入面記錄咗幾多次（用現有 touches／handles 記錄，只係顯示用）
+function todayCount(arr){ const d = Math.floor(state.day); return arr.filter(t => Math.floor(t) === d).length; }
 function endClimb(msg){
   const s = state;
   s.climbUntil = 0; s.hiding = false; s.explore = false;
@@ -1828,7 +1845,9 @@ function realTags(s){
    可愛畫風四張背景構圖一樣（拱屋洞口、水盆、木屑位置對齊，相差唔夠 2px），所以共用同一套位置參數：
      箱內日間＋燈開 → tank；箱內日間＋燈熄 → tank-off；箱內夜間＋燈開 → tank-night-on；箱內夜間＋燈熄 → tank-night。
    熄加熱同燈無關：任何一張背景都只係加一層輕微偏冷色＋「加熱熄咗」文字（見 CSS .rcold／.rcoldtxt）。
-   寫實畫風得一張背景：燈熄 → 背景暗少少；箱內夜間 → 藍紫暗調；熄加熱 → 偏冷＋文字（CSS 疊埋一齊計）。 */
+   寫實畫風兩張背景（構圖一樣，石屋洞口、水盆、木屑位置相差唔夠 3px，共用同一套位置參數）：
+     箱內夜間＋燈熄 → tank-night（圖本身已經係夜晚熄燈，唔再疊藍紫暗調同熄燈變暗；蛇圖加濾鏡配夜色，見 CSS .tank-dark）；
+     其他三種 → tank：燈熄 → 背景暗少少；箱內夜間 → 藍紫暗調；熄加熱 → 偏冷＋文字（CSS 疊埋一齊計）。 */
 function skyNight(){ return document.documentElement.getAttribute("data-sky") === "night"; } // 介面主題（只管深淺色）
 const CUTE_BG_ALT = {
   tank: "貼紙風粉紫色飼養箱：頂部盞燈亮住，左下有個粉白色圓拱躲避屋，中間鋪滿米色木屑，右下有個粉白色水盆，兩邊有藤葉同石頭",
@@ -1836,13 +1855,17 @@ const CUTE_BG_ALT = {
   "tank-night": "貼紙風深紫色夜晚飼養箱，燈熄咗，背景有月亮同星星：左下有個圓拱躲避屋，中間鋪滿木屑，右下有個水盆，兩邊有藤葉",
   "tank-night-on": "貼紙風深紫色夜晚飼養箱，頂部盞燈亮住照住木屑，背景有月亮同星星：左下有個圓拱躲避屋，右下有個水盆，兩邊有藤葉"
 };
+// 寫實背景：只有箱內夜間而且燈實際熄咗先用夜晚圖
+function realDark(s){ return tankIsNight() && !lightIsOn(s); }
+function realBgName(s){ return realDark(s) ? "tank-night" : "tank"; }
 // 可愛背景：箱內日夜（遊戲時間）× 燈實際開唔開；同介面日夜模式無關
 function cuteBgName(s){ const on = lightIsOn(s); return tankIsNight() ? (on ? "tank-night-on" : "tank-night") : (on ? "tank" : "tank-off"); }
 const ART = {
   real: {name: "real", src: (n) => "img/real-" + n + ".webp", size: REAL_SIZE, pose: realPose, poop: REAL_POOP,
     bowl: [1228, 578, 128, 17], tags: (s) => realTags(s),
-    bg: () => "img/real-tank.webp",
-    bgAlt: () => "寫實飼養箱：左邊有個石拱形躲避屋，中間鋪滿淺色木屑，右下角有個白色水盆，頂部有燈，四周有藤蔓同石頭"},
+    bg: (s) => "img/real-" + realBgName(s) + ".webp",
+    bgAlt: (s) => realDark(s) ? "夜晚熄咗燈嘅寫實飼養箱，成個箱深藍灰暗調：左邊有個石拱形躲避屋，中間鋪滿木屑，右下角有個白色水盆，四周有藤蔓同石頭" :
+      "寫實飼養箱：左邊有個石拱形躲避屋，中間鋪滿淺色木屑，右下角有個白色水盆，頂部有燈，四周有藤蔓同石頭"},
   cute: {name: "cute", src: cuteSrc, size: CUTE_SIZE, pose: cuteScenePose, poop: CUTE_POOP,
     bowl: [1181, 553, 118, 27], tags: (s) => (onClimb() ? ["喺攀爬木玩緊"] : []).concat(realTags(s)),
     bg: (s) => cuteSrc(cuteBgName(s)),
@@ -1865,6 +1888,7 @@ function renderReal(kit){
   sc.classList.toggle("heat-off", !s.heaterOn);
   sc.classList.toggle("light-off", !lightIsOn(s));
   sc.classList.toggle("tank-night", tankIsNight());
+  sc.classList.toggle("tank-dark", kit === ART.real && realDark(s)); // 寫實夜晚熄燈圖
   sc.classList.toggle("dull", s.phase === "blue");
   const key = [kit.name, kit.bg(s), P.img, !!P.hole, !!P.tense, P.tongue || "", !!P.shed, !!P.climb, !!P.sway].join("|");
   realTongue = !!P.tongue;
@@ -1923,9 +1947,16 @@ function swapBg(sc, u, alt){
   }
   bg.src = u;
 }
-/* 吐信：每隔 4–9 秒（隨機）吐一次，每次舌頭出現 0.5–0.7 秒，大約三成機會連吐兩下。
+/* 吐信：節奏跟箱內日夜（遊戲時間，tankIsNight；同燈無關），數值見 TONGUE_PACE，每次舌頭出現 0.5–0.7 秒。
    只喺入咗箱、寫實圖載好、姿勢係盤住先吐；分頁喺背景或者揀咗減少動態就唔吐。
-   消化期照吐：舌頭圖只剪出個頭附近，唔會遮住食飽圖嘅肚。 */
+   消化期照吐：舌頭圖只剪出個頭附近，唔會遮住食飽圖嘅肚。
+   跨 07:00／19:00 唔使特別處理：每次排下一下嗰陣先睇箱內日夜，用新節奏；舌頭每次都由計時器收返，唔會卡住。 */
+// 吐信節奏：日間休息吐得疏、夜晚活躍密少少（gap = 兩次之間隔幾耐，毫秒；twice = 連吐兩下嘅機率）
+const TONGUE_PACE = {
+  day:   {gapMin: 18000, gapMax: 28000, twice: 0.1},
+  night: {gapMin: 9000,  gapMax: 15000, twice: 0.3}
+};
+function tonguePace(){ return started && !tankIsNight() ? TONGUE_PACE.day : TONGUE_PACE.night; }
 let realTongue = false, tongueT = 0;
 const reduceMQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
 function tongueCan(){
@@ -1936,11 +1967,12 @@ function tongueOff(){ const t = $("#rTongueImg"); if (t) t.classList.remove("on"
 function tongueLoop(){
   clearTimeout(tongueT);
   if (document.hidden) return; // 返嚟前台再開始
-  tongueT = setTimeout(tongueFlick, 4000 + Math.random() * 5000);
+  const pc = tonguePace();
+  tongueT = setTimeout(tongueFlick, pc.gapMin + Math.random() * (pc.gapMax - pc.gapMin));
 }
 function tongueFlick(){
   if (!tongueCan()){ tongueOff(); tongueLoop(); return; }
-  const t = $("#rTongueImg"), twice = Math.random() < 0.3;
+  const t = $("#rTongueImg"), twice = Math.random() < tonguePace().twice;
   t.classList.add("on");
   tongueT = setTimeout(() => {
     tongueOff();
@@ -1958,7 +1990,7 @@ tongueLoop();
 function thumbReal(kit){
   kit = kit || ART.real;
   const s = state, P = kit.pose(s);
-  const cls = "thumb rthumb rs" + (kit === ART.cute ? " cute" : "") + (s.heaterOn ? "" : " heat-off") + (lightIsOn(s) ? "" : " light-off") + (tankIsNight() ? " tank-night" : "") + (s.phase === "blue" ? " dull" : "");
+  const cls = "thumb rthumb rs" + (kit === ART.cute ? " cute" : "") + (s.heaterOn ? "" : " heat-off") + (lightIsOn(s) ? "" : " light-off") + (tankIsNight() ? " tank-night" : "") + (kit === ART.real && realDark(s) ? " tank-dark" : "") + (s.phase === "blue" ? " dull" : "");
   let snake = "";
   if (P.hole){
     const hs = kit.size[P.img];
@@ -2236,6 +2268,9 @@ function renderTank(){
   $("#hClean").textContent = s.poops.length ? s.poops.length + " 坨要執" : "乾淨";
   $("#hWeigh").textContent = Math.round(s.weight) + " 克";
   $("#hClimb").textContent = onClimb() ? "玩緊" : climbedToday() ? "今日玩過" : "放木俾佢爬";
+  { const nt = todayCount(s.touches), nh = todayCount(s.handles);
+    $("#hTouch").textContent = nt ? "今日已摸 " + nt + " 次" : "輕輕掃背";
+    $("#hHold").textContent = nh > 1 ? "今日已上手 " + nh + " 次" : nh ? "今日已上手" : "放上手玩"; }
   $("#btnClean").classList.toggle("attn", s.poops.length > 0);
   $("#btnWater").classList.toggle("attn", s.water < 30 || s.dirt > 55);
   $("#btnSpray").classList.toggle("attn", (s.phase !== "normal" && s.humidity < 70) || s.humidity < 50);
